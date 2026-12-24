@@ -4,6 +4,7 @@ import {
   RECOMMENDATION_DEADLINE_MS,
   RecommendationRequestError,
   type ContextRecommendationResponse,
+  type PickerAnswers,
 } from './aiRecommendationContract'
 import { getSupabaseClient } from './client'
 
@@ -184,11 +185,17 @@ export async function requestContextRecommendations(
   locale: 'zh-TW' | 'en',
   mediaType: MediaType,
   signal?: AbortSignal,
+  answers?: PickerAnswers,
 ): Promise<ContextRecommendationResponse> {
   const { data, error } = await getSupabaseClient().functions.invoke<unknown>(
     'recommend-movies',
     {
-      body: { request: request.trim(), locale, media_type: mediaType },
+      body: {
+        request: request.trim(),
+        locale,
+        media_type: mediaType,
+        ...(answers ? { answers } : {}),
+      },
       headers: { Accept: QUERY_PLAN_ACCEPT },
       signal,
       timeout: RECOMMENDATION_DEADLINE_MS,

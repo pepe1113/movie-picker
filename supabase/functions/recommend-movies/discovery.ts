@@ -10,11 +10,13 @@ import {
 import { hasInferredPreferences } from './rules.ts'
 import {
   buildDiscoverSearchParams,
+  HIDDEN_MAX_VOTES,
   mergeCandidatePools,
   parseKeywordResults,
   parsePersonCredits,
   parsePersonResults,
   parseTmdbMedia,
+  POPULAR_VOTE_TIERS,
   VOTE_COUNT_TIERS,
   type CandidateMedia,
 } from './tmdb.ts'
@@ -343,6 +345,14 @@ async function fetchDiscover(
   )
   params.set('language', request.locale === 'zh-TW' ? 'zh-TW' : 'en-US')
   if (castFilter) params.set('with_cast', castFilter)
+  if (wantsHidden(request)) {
+    params.set('vote_count.lte', String(HIDDEN_MAX_VOTES[request.media_type]))
+  }
+  if (request.answers?.providers?.length) {
+    params.set('watch_region', 'TW')
+    params.set('with_watch_providers', request.answers.providers.join('|'))
+    params.set('with_watch_monetization_types', 'flatrate')
+  }
   const dateFloor =
     sortBy === 'vote_average.desc'
       ? ratedPoolDateFloor(request, plan)
@@ -417,10 +427,18 @@ function ratedPoolDateFloor(request: RecommendationRequest, plan: ContextPlan) {
   return `${new Date().getFullYear() - RATED_POOL_YEARS}-01-01`
 }
 
+function wantsHidden({ request, answers }: RecommendationRequest) {
+  return answers?.popularity
+    ? answers.popularity === 'hidden'
+    : prefersObscure(request)
+}
+
 function voteCountTiers(request: RecommendationRequest) {
+  if (request.answers?.popularity === 'popular')
+    return POPULAR_VOTE_TIERS[request.media_type]
   const tiers = VOTE_COUNT_TIERS[request.media_type]
   // A hidden-gem request should not be limited to widely voted titles.
-  return prefersObscure(request.request) ? tiers.slice(-1) : tiers
+  return wantsHidden(request) ? tiers.slice(-1) : tiers
 }
 
 /**

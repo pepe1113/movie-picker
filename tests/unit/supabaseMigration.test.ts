@@ -22,6 +22,10 @@ const anonymousQuotaMigrationPath = join(
   process.cwd(),
   'supabase/migrations/20260926173007_add_anonymous_recommendation_quota.sql',
 )
+const recommendationLogsMigrationPath = join(
+  process.cwd(),
+  'supabase/migrations/20261224100000_create_recommendation_logs.sql',
+)
 const supabaseConfigPath = join(process.cwd(), 'supabase/config.toml')
 
 describe('Supabase wishlist and AI runs migration', () => {
@@ -112,5 +116,19 @@ describe('Supabase wishlist and AI runs migration', () => {
     expect(sql).toContain('revoke all on function')
     expect(sql).toContain('to service_role')
     expect(sql).not.toMatch(/grant execute[\s\S]*to (anon|authenticated)/i)
+  })
+
+  it('locks recommendation logs to RLS and admin-only reads', () => {
+    const sql = readFileSync(recommendationLogsMigrationPath, 'utf8')
+
+    expect(sql).toContain(
+      'alter table public.recommendation_logs enable row level security',
+    )
+    expect(sql).toContain(
+      'revoke all on public.recommendation_logs from public, anon, authenticated',
+    )
+    expect(sql).toMatch(
+      /create policy[\s\S]*for select\s+to authenticated\s+using \(\(\(select auth\.jwt\(\)\) -> 'app_metadata' ->> 'role'\) = 'admin'\)/,
+    )
   })
 })

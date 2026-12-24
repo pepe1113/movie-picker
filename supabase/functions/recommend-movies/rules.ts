@@ -327,7 +327,7 @@ export function isGeneralExploration(plan: ContextPlan) {
   const hard = plan.hard_constraints
   return (
     plan.people.length === 0 &&
-    plan.soft_preferences.include_genres.length === 0 &&
+    plan.discover_plan.include_genres.length === 0 &&
     plan.soft_preferences.keywords.length === 0 &&
     hard.exclude_genre_ids.length === 0 &&
     hard.exclude_keywords.length === 0 &&

@@ -131,6 +131,18 @@ export const VOTE_COUNT_TIERS: Record<MediaType, readonly number[]> = {
   tv: [300, 100, MIN_VOTE_COUNT.tv],
 }
 
+/** Vote floors for titles the user asked to be widely seen. */
+export const POPULAR_VOTE_TIERS: Record<MediaType, readonly number[]> = {
+  movie: [5000, 2000, 1000],
+  tv: [1000, 500, 300],
+}
+
+/** Vote ceiling for titles the user asked to be little known. */
+export const HIDDEN_MAX_VOTES: Record<MediaType, number> = {
+  movie: 1000,
+  tv: 300,
+}
+
 export function buildDiscoverSearchParams(
   mediaType: MediaType,
   plan: DiscoverPlan,

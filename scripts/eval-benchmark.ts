@@ -6,11 +6,13 @@
 //   bun run eval:benchmark -- --impl ../main-tree  # another checkout, e.g. a baseline
 //   bun run eval:benchmark -- --baseline evals/results/<file>.json
 //   bun run eval:benchmark -- --no-judge           # label-free signals only
+//   bun run eval:benchmark -- --suite evals/benchmark/answers.json  # button answers
 //   bun run eval:benchmark -- --repeat 1           # skip the stability check
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { prefersObscure } from '../supabase/functions/recommend-movies/discovery.ts'
 import { constraintViolations } from '../supabase/functions/recommend-movies/verify.ts'
+import type { RecommendationRequest } from '../supabase/functions/recommend-movies/domain.ts'
 import type { CandidateMedia } from '../supabase/functions/recommend-movies/tmdb.ts'
 import {
   averageBy,
@@ -28,6 +30,9 @@ interface BenchmarkCase {
   locale: 'zh-TW' | 'en'
   media_type: 'movie' | 'tv'
   request: string
+  answers?: RecommendationRequest['answers']
+  /** What the answers mean, for the judge; used when there is no request. */
+  description?: string
 }
 
 function arg(name: string) {
@@ -48,7 +53,7 @@ const repeat = Math.max(1, Number(arg('--repeat') ?? 2) || 1)
 const CONCURRENCY = 4
 const judgeEnabled = !process.argv.includes('--no-judge')
 const suite = JSON.parse(
-  readFileSync('evals/benchmark/cases.json', 'utf8'),
+  readFileSync(arg('--suite') ?? 'evals/benchmark/cases.json', 'utf8'),
 ) as {
   version: number
   cases: BenchmarkCase[]
@@ -150,6 +155,7 @@ async function runOnce(item: BenchmarkCase) {
       request: item.request,
       locale: item.locale,
       media_type: item.media_type,
+      ...(item.answers ? { answers: item.answers } : {}),
     },
     config,
     AbortSignal.timeout(60_000),
@@ -159,7 +165,10 @@ async function runOnce(item: BenchmarkCase) {
     (r) => r.media_snapshot as CandidateMedia,
   )
   // Judging the whole pool gives nDCG an ideal order to compare against.
-  const poolGrades = await judge(item.request, result.candidates)
+  const poolGrades = await judge(
+    item.description ?? item.request,
+    result.candidates,
+  )
   const gradeOf = new Map(
     result.candidates.map((m, i) => [m.id, poolGrades[i] ?? 0]),
   )

@@ -6,7 +6,7 @@
 
 ## 推薦流程概述
 
-使用者登入後輸入想看片的條件；AI 只負責把自然語言整理成結構化查詢計畫，Edge Function 驗證計畫後再向 TMDB 找片，最後由 Supabase RLS 確保推薦紀錄只能被本人讀寫。
+使用者可以按五個選填按鈕（心情、片長、年代、知名度、平台），也可以另外輸入文字。只按按鈕時不呼叫 OpenAI；有文字時，AI 只負責把文字整理成結構化查詢計畫。Edge Function 驗證計畫後再向 TMDB 找片，最後由 Supabase RLS 確保推薦紀錄只能被本人讀寫。
 
 ## 系統邊界
 
@@ -42,7 +42,7 @@ sequenceDiagram
   Fn->>Fn: Zod 驗證 + deterministic rules
   Fn->>TMDB: Search / Credits / Discover
   TMDB-->>Fn: 熱門與高評分候選作品
-  Fn-->>UI: 最多 10 筆推薦
+  Fn-->>UI: 最多 5 筆推薦
   Fn-->>DB: waitUntil 寫入結構化歷史
   DB-->>Fn: RLS 檢查 auth.uid() = user_id
 ```
@@ -84,10 +84,15 @@ Tool Schema 將資料拆成：
 1. 透過 TMDB Search 解析人物與關鍵字；名稱有歧義時不猜測，直接回傳可調整條件的錯誤。
 2. 電影演員使用 `with_cast`；導演、編劇、製作人與 TV 人物則檢查 credits 的 department／job，再交集作品 ID。
 3. 同時執行 `popularity.desc` 與 `vote_average.desc` 兩個 Discover 查詢。
-4. 將兩個結果交錯、去重，建立最多 20 筆候選池，再回傳前 10 筆。
-5. 若結果不足，只能移除 AI 推測的 genre／keyword；使用者明說的條件永遠保留。
+4. 將兩個結果交錯、去重，建立最多 40 筆候選池。
+5. 若結果不足，只能移除 AI 推測的 genre／keyword；使用者明說或按鈕選的條件永遠保留。
+6. Verify 在 rerank 前移除違反排除類型、年份或原始語言的作品，避免不合格的片佔掉名額。Jev rerank 排序後，最多回傳 5 筆。
 
 因此 AI 負責「理解需求」，TMDB 負責「提供真實作品」，程式碼負責「驗證、搜尋與排序」。
+
+### 推薦紀錄 `recommendation_logs`
+
+每次選片請求寫入一筆，內容包含文字、按鈕答案、查詢計畫、候選片、最後推薦與錯誤或耗時。資料不含使用者 ID。RLS 已啟用，只有 `app_metadata.role` 為 `admin` 的登入使用者可以讀取，入口是 `/admin`。
 
 ## 登入流程
 

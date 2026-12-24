@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "description": "按鈕答案的情境題，用 --suite 指定。description 只給評審看。",
+  "cases": [
+    {
+      "id": 1,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "",
+      "answers": {
+        "mood": "relaxed",
+        "runtime": "under_120",
+        "providers": [8, 337]
+      },
+      "description": "禮拜五下班，只想輕鬆一下，有 Netflix 和 Disney+"
+    },
+    {
+      "id": 2,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "",
+      "answers": {
+        "mood": "heartwarming",
+        "era": "recent"
+      },
+      "description": "想看溫暖療癒、近五年的電影"
+    },
+    {
+      "id": 3,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "",
+      "answers": {
+        "mood": "thrilling",
+        "popularity": "popular"
+      },
+      "description": "想看很多人看過的刺激電影"
+    },
+    {
+      "id": 4,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "",
+      "answers": {
+        "mood": "mind_bending",
+        "popularity": "hidden"
+      },
+      "description": "想看冷門一點的燒腦電影"
+    },
+    {
+      "id": 5,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "",
+      "answers": {
+        "mood": "romantic",
+        "era": "modern",
+        "providers": [8]
+      },
+      "description": "在 Netflix 上看浪漫的電影，2000 年後"
+    },
+    {
+      "id": 6,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "tv",
+      "request": "想看日劇",
+      "answers": {
+        "mood": "relaxed"
+      },
+      "description": "想看輕鬆好笑的日劇"
+    }
+  ]
+}

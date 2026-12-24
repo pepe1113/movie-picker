@@ -4,6 +4,7 @@ import { ChevronDown, RotateCcw, Sparkles } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { AiRecommendationCarousel } from '@/components/features/ai-picker/AiRecommendationCarousel'
+import { PickerQuestions } from '@/components/features/ai-picker/PickerQuestions'
 import { queryPlanBadges } from '@/components/features/ai-picker/queryPlanBadges'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -12,10 +13,13 @@ import {
   MAX_MOVIE_REQUEST_LENGTH,
   RECOMMENDATION_DEADLINE_MS,
   RecommendationRequestError,
+  type ChoiceAnswers,
+  type PickerAnswers,
 } from '@/services/supabase/aiRecommendationContract'
 import type { MediaType } from '@/services/tmdb/types'
 import { useAuthStore } from '@/stores/authStore'
 import { useLanguageStore } from '@/stores/languageStore'
+import { usePickerStore } from '@/stores/pickerStore'
 import { cn } from '@/lib/utils'
 
 interface AiMoviePickerProps {
@@ -87,6 +91,9 @@ export function AiMoviePicker({ onBrowseMovies }: AiMoviePickerProps) {
   const isAuthLoading = useAuthStore((state) => state.isLoading)
   const [requestText, setRequestText] = useState('')
   const [mediaType, setMediaType] = useState<MediaType>('movie')
+  const [choices, setChoices] = useState<ChoiceAnswers>({})
+  const providers = usePickerStore((state) => state.providers)
+  const setProviders = usePickerStore((state) => state.setProviders)
   const [inputError, setInputError] = useState(false)
   const [elapsedMs, setElapsedMs] = useState(0)
   const startedAtRef = useRef(0)
@@ -95,8 +102,10 @@ export function AiMoviePicker({ onBrowseMovies }: AiMoviePickerProps) {
     mutationFn: async ({
       request,
       mediaType: selectedMediaType,
+      answers,
     }: {
       request: string
+      answers: PickerAnswers
       mediaType: MediaType
     }) => {
       const controller = new AbortController()
@@ -112,6 +121,7 @@ export function AiMoviePicker({ onBrowseMovies }: AiMoviePickerProps) {
           language,
           selectedMediaType,
           controller.signal,
+          answers,
         )
       } finally {
         window.clearTimeout(timeout)
@@ -132,7 +142,7 @@ export function AiMoviePicker({ onBrowseMovies }: AiMoviePickerProps) {
 
   const startRecommendation = () => {
     const request = requestText.trim()
-    if (request.length < 2) {
+    if (request.length < 2 && !choices.mood) {
       setInputError(true)
       return
     }
@@ -140,7 +150,11 @@ export function AiMoviePicker({ onBrowseMovies }: AiMoviePickerProps) {
     setInputError(false)
     setElapsedMs(0)
     startedAtRef.current = Date.now()
-    recommendationMutation.mutate({ request, mediaType })
+    recommendationMutation.mutate({
+      request,
+      mediaType,
+      answers: { ...choices, ...(providers.length ? { providers } : {}) },
+    })
   }
 
   const submitRequest = (event: FormEvent<HTMLFormElement>) => {
@@ -156,6 +170,7 @@ export function AiMoviePicker({ onBrowseMovies }: AiMoviePickerProps) {
   const reset = () => {
     setRequestText('')
     setMediaType('movie')
+    setChoices({})
     setInputError(false)
     recommendationMutation.reset()
   }
@@ -203,13 +218,7 @@ export function AiMoviePicker({ onBrowseMovies }: AiMoviePickerProps) {
                 hidden={recommendationMutation.isPending}
                 className="space-y-5"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <label
-                    htmlFor="movie-request"
-                    className="text-muted-foreground text-xs font-bold tracking-[1.4px] uppercase"
-                  >
-                    {t('aiPicker.requestLabel')}
-                  </label>
+                <div className="flex justify-center">
                   <div
                     role="group"
                     aria-label={t('aiPicker.mediaTypeLabel')}
@@ -237,6 +246,22 @@ export function AiMoviePicker({ onBrowseMovies }: AiMoviePickerProps) {
                     ))}
                   </div>
                 </div>
+                <PickerQuestions
+                  mediaType={mediaType}
+                  choices={choices}
+                  providers={providers}
+                  onChoicesChange={(next) => {
+                    setChoices(next)
+                    setInputError(false)
+                  }}
+                  onProvidersChange={setProviders}
+                />
+                <label
+                  htmlFor="movie-request"
+                  className="block text-sm font-semibold"
+                >
+                  {t('aiPicker.requestLabel')}
+                </label>
                 {/* One swipeable row on phones; wraps from md up. */}
                 <div
                   role="group"
@@ -275,7 +300,7 @@ export function AiMoviePicker({ onBrowseMovies }: AiMoviePickerProps) {
                     inputError ? 'movie-request-error' : 'movie-request-hint'
                   }
                   disabled={recommendationMutation.isPending}
-                  className="bg-background/70 min-h-36 rounded-xl border border-white/8 shadow-none focus:border-white/20 focus:shadow-[0_0_0_3px_rgba(214,43,66,0.18)]"
+                  className="bg-background/70 min-h-24 rounded-xl border border-white/8 shadow-none focus:border-white/20 focus:shadow-[0_0_0_3px_rgba(214,43,66,0.18)]"
                 />
                 <div className="flex items-start justify-between gap-4 text-xs">
                   <p
@@ -294,6 +319,10 @@ export function AiMoviePicker({ onBrowseMovies }: AiMoviePickerProps) {
                     {requestText.length} / {MAX_MOVIE_REQUEST_LENGTH}
                   </span>
                 </div>
+
+                <p className="text-muted-foreground text-xs">
+                  {t('aiPicker.questions.logNotice')}
+                </p>
 
                 {!isAuthLoading && !isAuthenticated && (
                   <p className="rounded-xl border border-[#539df5]/35 bg-[#539df5]/10 px-4 py-3 text-sm text-[#78b5ff]">

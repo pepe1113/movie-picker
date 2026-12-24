@@ -4,6 +4,7 @@ import {
   type ContextPlan,
   type RecommendationRequest,
 } from './domain.ts'
+import { applyAnswers, emptyPlan } from './answers.ts'
 import {
   discoverCandidates,
   RecommendationConditionError,
@@ -54,17 +55,22 @@ export async function coordinateRecommendations(
   let plan: ContextPlan
   let usage: OpenAIUsage | undefined
   try {
-    const planned = await requestRecommendationPlan(
-      request,
-      config,
-      signal,
-      fetcher,
-    )
-    usage = planned.usage
-    plan = applyDeterministicMediaRules(
-      request,
-      parseContextPlan(planned.plan, request.media_type),
-    )
+    if (request.request) {
+      const planned = await requestRecommendationPlan(
+        request,
+        config,
+        signal,
+        fetcher,
+      )
+      usage = planned.usage
+      plan = applyDeterministicMediaRules(
+        request,
+        parseContextPlan(planned.plan, request.media_type),
+      )
+    } else {
+      plan = emptyPlan()
+    }
+    plan = applyAnswers(request, plan)
   } catch (error) {
     throw new RecommendationStageError('plan', { cause: error })
   }

@@ -69,9 +69,9 @@
     "subtitle": "Describe how you feel and what you need. An AI model will build tonight's shortlist.",
     "heroHint": "Describe what you want to watch below.",
     "requestTitle": "What do you want to watch tonight?",
-    "requestSubtitle": "Describe your current state, desired feeling, viewing situation, or anything you want to avoid.",
+    "requestSubtitle": "Tap a few buttons to get picks, and add details if you like.",
     "mediaTypeLabel": "Media type",
-    "requestLabel": "Watch Request",
+    "requestLabel": "Anything to add? (optional)",
     "templatesLabel": "Quick starts",
     "templates": [
       {
@@ -116,8 +116,8 @@
       }
     ],
     "requestPlaceholder": "For example: I am tired and want a warm, easy recent movie to watch with my partner.",
-    "requestHint": "Mention mood, occasion, runtime, language, or explicit exclusions.",
-    "requestRequired": "Enter at least two characters describing what you want.",
+    "requestHint": "For example a country, an actor, or something to avoid.",
+    "requestRequired": "Pick a mood, or enter at least two characters.",
     "signInToSave": "Try it without an account. Sign in to save your recommendation history.",
     "analyzeRequest": "Pick My Movies",
     "analyzing": "The AI model is picking movies...",
@@ -188,6 +188,39 @@
       "next": "Next recommendation",
       "goTo": "Show {{title}}",
       "reasonLabel": "Why this movie"
+    },
+    "questions": {
+      "hint": "Submit as is, or add details in your own words.",
+      "any": "Any",
+      "mood": {
+        "label": "What are you in the mood for?",
+        "relaxed": "😌 Light and funny",
+        "heartwarming": "☕ Warm and comforting",
+        "thrilling": "🔥 Exciting",
+        "romantic": "💞 Romantic",
+        "mind_bending": "🧩 Mind-bending"
+      },
+      "runtime": {
+        "label": "How much time do you have?",
+        "under_100": "Under 100 min",
+        "under_120": "Under 2 hours"
+      },
+      "era": {
+        "label": "From which era?",
+        "recent": "Last 5 years",
+        "modern": "2000 onward",
+        "classic": "Before 2000"
+      },
+      "popularity": {
+        "label": "How well known?",
+        "popular": "Widely seen",
+        "hidden": "Hidden gems"
+      },
+      "providers": {
+        "label": "Which services do you have? (choose any, remembered)",
+        "note": "Availability in Taiwan, from TMDB/JustWatch; it may lag."
+      },
+      "logNotice": "To improve recommendations, what you enter here is logged without your account details."
     }
   },
   "movieDetail": {
@@ -280,6 +313,51 @@
       "explore": "Start Picking"
     },
     "model": "AI model: {{model}}"
+  },
+  "admin": {
+    "title": "Admin",
+    "nav": {
+      "logs": "Recommendation logs"
+    },
+    "loading": "Loading…",
+    "signIn": {
+      "title": "Sign in with an admin account",
+      "action": "Sign in"
+    },
+    "notAdmin": "You do not have admin access.",
+    "loadFailed": "Failed to load logs.",
+    "retry": "Retry",
+    "empty": "No recommendation logs yet.",
+    "buttonsOnly": "Buttons only",
+    "picks": "Final picks",
+    "candidates": "Candidates ({{total}})",
+    "votes": "{{total}} votes",
+    "queryPlan": "Query plan",
+    "duration": "Took {{ms}} ms",
+    "fallbackUsed": "Fallback used",
+    "fallbackUnused": "No fallback",
+    "answers": {
+      "mood": {
+        "relaxed": "Relaxed and funny",
+        "heartwarming": "Heartwarming",
+        "thrilling": "Thrilling",
+        "romantic": "Romantic",
+        "mind_bending": "Mind-bending"
+      },
+      "runtime": {
+        "under_100": "Under 100 min",
+        "under_120": "Under 2 hours"
+      },
+      "era": {
+        "recent": "Last 5 years",
+        "modern": "2000 onwards",
+        "classic": "Before 2000"
+      },
+      "popularity": {
+        "popular": "Popular",
+        "hidden": "Hidden gems"
+      }
+    }
   },
   "errors": {
     "loadFailed": "Failed to load, please try again later"

@@ -3,6 +3,27 @@ import type { MediaItem, MediaType } from '@/services/tmdb/types'
 export const MAX_MOVIE_REQUEST_LENGTH = 500
 export const RECOMMENDATION_DEADLINE_MS = 31_000
 
+// Mirrors answersSchema in the recommend-movies Edge Function.
+export const ANSWER_OPTIONS = {
+  mood: ['relaxed', 'heartwarming', 'thrilling', 'romantic', 'mind_bending'],
+  runtime: ['under_100', 'under_120'],
+  era: ['recent', 'modern', 'classic'],
+  popularity: ['popular', 'hidden'],
+} as const
+
+export const STREAMING_PROVIDERS = [
+  { id: 8, name: 'Netflix' },
+  { id: 337, name: 'Disney+' },
+  { id: 119, name: 'Prime Video' },
+  { id: 159, name: 'Catchplay' },
+  { id: 350, name: 'Apple TV' },
+] as const
+
+export type ChoiceAnswers = {
+  [Key in keyof typeof ANSWER_OPTIONS]?: (typeof ANSWER_OPTIONS)[Key][number]
+}
+export type PickerAnswers = ChoiceAnswers & { providers?: number[] }
+
 export type RecommendationErrorCode =
   | 'media_type_mismatch'
   | 'unresolved_person'

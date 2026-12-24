@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 export const MAX_MOVIE_REQUEST_LENGTH = 500
-export const MAX_CANDIDATES = 20
+export const MAX_CANDIDATES = 40
 export const MAX_RECOMMENDATIONS = 5
 export const RELAXATION_THRESHOLD = 10
 

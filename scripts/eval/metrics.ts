@@ -7,6 +7,30 @@ export const FAMILIAR_VOTES = { movie: 1000, tv: 300 } as const
 const isFamiliar = (m: CandidateMedia) =>
   m.vote_count >= FAMILIAR_VOTES[m.media_type]
 
+/** Titles released within this many years count as recent. */
+export const RECENT_YEARS = 25
+
+const releaseYear = (m: CandidateMedia) =>
+  Number(
+    (m.media_type === 'movie' ? m.release_date : m.first_air_date).slice(0, 4),
+  )
+
+/**
+ * How alike repeated runs of one request are: the mean Jaccard overlap of
+ * each later list with the first. NaN when there is nothing to compare.
+ */
+export function repeatOverlap(lists: number[][]) {
+  const [first = [], ...rest] = lists
+  return mean(
+    rest.map((list) => {
+      const union = new Set([...first, ...list])
+      return union.size
+        ? first.filter((id) => list.includes(id)).length / union.size
+        : Number.NaN
+    }),
+  )
+}
+
 /** 0 = no evidence of fit, 1 = partial fit, 2 = clear fit. */
 export type Grade = 0 | 1 | 2
 
@@ -58,6 +82,11 @@ export function listSignals(
     familiarRate: exemptFamiliarity
       ? Number.NaN
       : rate(items.filter(isFamiliar).length),
+    recentRate: rate(
+      items.filter(
+        (m) => releaseYear(m) >= new Date().getFullYear() - RECENT_YEARS,
+      ).length,
+    ),
     medianVotes: n ? median(items.map((m) => m.vote_count)) : Number.NaN,
     meanRating: rate(items.reduce((t, m) => t + m.vote_average, 0)),
   }

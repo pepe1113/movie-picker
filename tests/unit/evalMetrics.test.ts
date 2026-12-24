@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { averageBy, checkGoals, listSignals } from '../../scripts/eval/metrics'
+import {
+  averageBy,
+  checkGoals,
+  listSignals,
+  repeatOverlap,
+} from '../../scripts/eval/metrics'
 
 describe('benchmark metrics', () => {
   it('reports no data, not a perfect rate, for an empty list', () => {
@@ -31,5 +36,21 @@ describe('benchmark metrics', () => {
         (goal) => goal.status,
       ),
     ).toEqual(['fail', 'pass'])
+  })
+
+  it('measures how alike repeated runs are', () => {
+    expect(
+      repeatOverlap([
+        [1, 2, 3],
+        [3, 2, 1],
+      ]),
+    ).toBe(1)
+    expect(
+      repeatOverlap([
+        [1, 2],
+        [2, 3],
+      ]),
+    ).toBeCloseTo(1 / 3)
+    expect(repeatOverlap([[1, 2]])).toBeNaN()
   })
 })

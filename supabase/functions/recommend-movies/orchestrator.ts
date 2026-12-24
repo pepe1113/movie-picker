@@ -17,6 +17,7 @@ import {
 import { applyDeterministicMediaRules, isGeneralExploration } from './rules.ts'
 import type { CandidateMedia } from './tmdb.ts'
 import { rerankCandidates } from './rerank.ts'
+import { verifyCandidates } from './verify.ts'
 
 export { RecommendationConditionError } from './discovery.ts'
 export type { RecommendationConditionCode } from './discovery.ts'
@@ -97,8 +98,13 @@ export async function coordinateRecommendations(
     throw new RecommendationStageError('discover', { cause: error })
   }
 
-  const reranked = await rerankCandidates(
+  // Checked before rerank so a rejected title never takes one of the slots.
+  const candidates = verifyCandidates(
     discovered.candidates,
+    plan.hard_constraints,
+  )
+  const reranked = await rerankCandidates(
+    candidates,
     plan,
     discovered.resolvedKeywords,
     config.openrouterApiKey,
@@ -109,7 +115,7 @@ export async function coordinateRecommendations(
 
   return {
     plan,
-    candidates: discovered.candidates,
+    candidates,
     resolvedPeople: discovered.resolvedPeople,
     resolvedKeywords: discovered.resolvedKeywords,
     recommendations: recommendationSnapshots(reranked.candidates),

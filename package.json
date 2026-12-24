@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:local": "bun run scripts/dev-local.ts",
+    "admin:local": "docker exec supabase_db_movie-picker-jev-preview psql -U postgres -c \"update auth.users set raw_app_meta_data = raw_app_meta_data || '{\\\"role\\\":\\\"admin\\\"}'\"",
     "build": "tsc -b && vite build",
     "deploy:supabase": "supabase functions deploy --project-ref rvwalztmysynzfiqchsl --use-api",
     "lint": "eslint .",

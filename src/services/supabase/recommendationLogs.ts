@@ -39,7 +39,8 @@ export class AdminRequiredError extends Error {
 
 export async function listRecommendationLogs() {
   const client = getSupabaseClient()
-  const { data: auth, error: authError } = await client.auth.getUser()
+  // Refresh so a newly granted role reaches the JWT that RLS reads.
+  const { data: auth, error: authError } = await client.auth.refreshSession()
   if (authError) throw new Error(authError.message)
   // RLS returns zero rows to non-admins, so check the role to tell them apart from "no logs".
   if (auth.user?.app_metadata.role !== 'admin') throw new AdminRequiredError()

@@ -69,9 +69,9 @@
     "subtitle": "描述你現在的狀態與觀影需求，AI 模型會直接整理出今晚的片單。",
     "heroHint": "往下描述今晚想看的電影或影集。",
     "requestTitle": "今晚想看什麼？",
-    "requestSubtitle": "描述目前狀態、想獲得的感受、觀影場合或不想看到的內容。",
+    "requestSubtitle": "點幾個按鈕就能選片，也可以用文字補充。",
     "mediaTypeLabel": "媒體型別",
-    "requestLabel": "觀影需求",
+    "requestLabel": "想補充什麼？（選填）",
     "templatesLabel": "快速開始",
     "templates": [
       {
@@ -116,8 +116,8 @@
       }
     ],
     "requestPlaceholder": "例如：今天很累，想和另一半看一部步調輕鬆、近幾年的溫暖電影。",
-    "requestHint": "可以描述心情、場合、片長、語言或明確排除的內容。",
-    "requestRequired": "請至少輸入兩個字的觀影需求。",
+    "requestHint": "例如：想看日劇、有某位演員，或不想看到的內容。",
+    "requestRequired": "請選一個感覺，或至少輸入兩個字。",
     "signInToSave": "不用登入也能試用；登入後會保存推薦紀錄。",
     "analyzeRequest": "幫我選片",
     "analyzing": "AI 模型正在挑片...",
@@ -188,6 +188,39 @@
       "next": "下一部推薦",
       "goTo": "顯示《{{title}}》",
       "reasonLabel": "推薦原因"
+    },
+    "questions": {
+      "hint": "選好後可以直接送出，也可以再補充文字。",
+      "any": "不限",
+      "mood": {
+        "label": "現在想要什麼感覺？",
+        "relaxed": "😌 輕鬆好笑",
+        "heartwarming": "☕ 溫暖療癒",
+        "thrilling": "🔥 刺激緊張",
+        "romantic": "💞 浪漫",
+        "mind_bending": "🧩 燒腦"
+      },
+      "runtime": {
+        "label": "有多少時間？",
+        "under_100": "100 分鐘內",
+        "under_120": "2 小時內"
+      },
+      "era": {
+        "label": "想看哪個年代？",
+        "recent": "近 5 年",
+        "modern": "2000 年後",
+        "classic": "2000 年前"
+      },
+      "popularity": {
+        "label": "要多熱門？",
+        "popular": "很多人看過",
+        "hidden": "冷門一點"
+      },
+      "providers": {
+        "label": "你有訂閱哪些平台？（可複選，會記住）",
+        "note": "上架資料來自 TMDB／JustWatch，可能有延遲。"
+      },
+      "logNotice": "為了改善推薦，會記錄這次填寫的內容，不含帳號資訊。"
     }
   },
   "movieDetail": {
@@ -280,6 +313,51 @@
       "explore": "開始選片"
     },
     "model": "AI 模型：{{model}}"
+  },
+  "admin": {
+    "title": "管理後台",
+    "nav": {
+      "logs": "推薦紀錄"
+    },
+    "loading": "載入中…",
+    "signIn": {
+      "title": "請先登入管理員帳號",
+      "action": "登入"
+    },
+    "notAdmin": "你沒有管理員權限。",
+    "loadFailed": "紀錄載入失敗。",
+    "retry": "重試",
+    "empty": "目前還沒有推薦紀錄。",
+    "buttonsOnly": "只用按鈕",
+    "picks": "最終推薦",
+    "candidates": "候選片單（{{total}}）",
+    "votes": "{{total}} 票",
+    "queryPlan": "查詢計畫",
+    "duration": "耗時 {{ms}} 毫秒",
+    "fallbackUsed": "使用了備援推薦",
+    "fallbackUnused": "未使用備援推薦",
+    "answers": {
+      "mood": {
+        "relaxed": "輕鬆好笑",
+        "heartwarming": "溫暖療癒",
+        "thrilling": "刺激緊張",
+        "romantic": "浪漫",
+        "mind_bending": "燒腦"
+      },
+      "runtime": {
+        "under_100": "100 分鐘內",
+        "under_120": "2 小時內"
+      },
+      "era": {
+        "recent": "近 5 年",
+        "modern": "2000 年後",
+        "classic": "2000 年前"
+      },
+      "popularity": {
+        "popular": "很多人看過",
+        "hidden": "冷門一點"
+      }
+    }
   },
   "errors": {
     "loadFailed": "載入失敗，請稍後再試"

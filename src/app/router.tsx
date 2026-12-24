@@ -33,6 +33,16 @@ export const router = createBrowserRouter(
           lazy: () => import('@/pages/History'),
         },
         {
+          path: '/admin',
+          lazy: () => import('@/pages/admin/AdminLayout'),
+          children: [
+            {
+              index: true,
+              lazy: () => import('@/pages/admin/RecommendationLogs'),
+            },
+          ],
+        },
+        {
           path: '*',
           lazy: () => import('@/pages/NotFound'),
         },

@@ -3,7 +3,10 @@ import {
   coordinateRecommendations,
   type CoordinatorConfig,
 } from '../../supabase/functions/recommend-movies/orchestrator'
-import { prefersObscure } from '../../supabase/functions/recommend-movies/discovery'
+import {
+  prefersClassic,
+  prefersObscure,
+} from '../../supabase/functions/recommend-movies/discovery'
 import {
   acclaimScore,
   blendedScore,
@@ -12,6 +15,7 @@ import {
   parseOmdbRatings,
 } from '../../supabase/functions/recommend-movies/ranking'
 import { rerankCandidates } from '../../supabase/functions/recommend-movies/rerank'
+import { constraintViolations } from '../../supabase/functions/recommend-movies/verify'
 import type { CandidateMedia } from '../../supabase/functions/recommend-movies/tmdb'
 import type { ContextPlan } from '../../supabase/functions/recommend-movies/domain'
 
@@ -385,5 +389,88 @@ describe('blended ranking', () => {
     expect(
       fetcher.mock.calls.some(([url]) => String(url).includes('omdbapi.com')),
     ).toBe(false)
+  })
+})
+
+describe('candidate recall and verification', () => {
+  async function run(request: string, hard: Record<string, unknown> = {}) {
+    const urls: URL[] = []
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      const url = new URL(String(input))
+      if (url.pathname.endsWith('/chat/completions')) {
+        const body = await toolCall().json()
+        const call = body.choices[0].message.tool_calls[0].function
+        const args = JSON.parse(call.arguments)
+        Object.assign(args.hard_constraints, hard)
+        call.arguments = JSON.stringify(args)
+        return json(body)
+      }
+      urls.push(url)
+      const offset =
+        (url.searchParams.get('sort_by') === 'vote_average.desc' ? 100 : 0) +
+        (url.searchParams.get('page') === '2' ? 20 : 0)
+      return json({
+        results: Array.from({ length: 20 }, (_, i) => movie(offset + i + 1)),
+      })
+    })
+    const result = await coordinateRecommendations(
+      { request, locale: 'en', media_type: 'movie' },
+      config,
+      new AbortController().signal,
+      fetcher,
+    )
+    const floors = (sort: string) =>
+      urls
+        .filter((url) => url.searchParams.get('sort_by') === sort)
+        .map((url) => url.searchParams.get('primary_release_date.gte'))
+    return { result, urls, floors }
+  }
+
+  it('reads a second page and keeps 40 candidates', async () => {
+    const { result, urls } = await run('something relaxing')
+    expect(urls).toHaveLength(4)
+    expect(result.candidates).toHaveLength(40)
+  })
+
+  it('limits only the rated pool to recent decades by default', async () => {
+    const { floors } = await run('something relaxing')
+    const floor = `${new Date().getFullYear() - 25}-01-01`
+    expect(floors('vote_average.desc')).toEqual([floor, floor])
+    expect(floors('popularity.desc')).toEqual([null, null])
+  })
+
+  it('does not limit the era when the user asks for classics or a year', async () => {
+    const classic = await run('classic gangster movies')
+    expect(classic.floors('vote_average.desc')).toEqual([null, null])
+    const before = await run('something relaxing', { release_year_max: 2020 })
+    expect(before.floors('vote_average.desc')).toEqual([null, null])
+    expect(prefersClassic('推薦影史經典')).toBe(true)
+    expect(prefersClassic('不要老片')).toBe(false)
+  })
+
+  it('drops titles that break an explicit condition', async () => {
+    const { result } = await run('no comedy', { exclude_genres: ['comedy'] })
+    expect(result.recommendations).toEqual([])
+  })
+
+  it('reports each broken condition', () => {
+    const hard = { exclude_genre_ids: [], exclude_keywords: [] }
+    const media = candidate(1)
+    expect(constraintViolations(media, hard)).toEqual([])
+    expect(
+      constraintViolations(media, { ...hard, exclude_genre_ids: [35] }),
+    ).toEqual(['excluded_genre'])
+    expect(
+      constraintViolations(media, { ...hard, release_year_min: 2021 }),
+    ).toEqual(['release_year'])
+    expect(
+      constraintViolations(candidate(1, { release_date: '' }), {
+        ...hard,
+        release_year_max: 2021,
+      }),
+    ).toEqual(['release_year'])
+    expect(
+      constraintViolations(media, { ...hard, original_language: 'ja' }),
+    ).toEqual(['original_language'])
   })
 })

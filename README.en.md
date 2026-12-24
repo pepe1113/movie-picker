@@ -16,7 +16,7 @@ The frontend is built with React. Supabase handles sign-in, the database, and th
 
 - **Latest & Trending**: Browse the latest, weekly trending, popular, top-rated, and genre lists for movies and TV shows
 - **Search**: Find movies and TV shows, then view details, cast, trailers, seasons, and episode counts
-- **AI Picker**: Describe what you want to watch and any limits; OpenAI plans the query, TMDB supplies candidates, and Jev rerank filters and orders up to 5 recommendations. Anonymous trials and saved history after sign-in are supported
+- **AI Picker**: Pick quick buttons for mood, runtime, era, popularity, and streaming services, and optionally describe what you want in text. Button-only requests skip OpenAI; TMDB supplies candidates, and Jev rerank filters and orders up to 5 recommendations. Anonymous trials and saved history after sign-in are supported
 - **History**: View the latest 20 AI recommendation runs and delete individual entries
 - **Wishlist**: Save movies and TV shows for later
 - **User Sign-in**: Sign in with GitHub or Google to use the AI picker, sync your wishlist, and save recommendation history

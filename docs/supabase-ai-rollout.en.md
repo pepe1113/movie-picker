@@ -6,7 +6,7 @@ This document explains Movie Picker's AI recommendation design, OAuth sign-in, a
 
 ## Recommendation Flow at a Glance
 
-After signing in, the user describes what they want to watch. AI turns the request into a structured query plan, the Edge Function validates the plan and searches TMDB, and Supabase RLS keeps each recommendation record private to its owner.
+The user answers five optional buttons (mood, runtime, era, popularity, streaming services) and/or types a request. With buttons only, OpenAI is skipped. With text, AI turns the request into a structured query plan. The Edge Function validates the plan and searches TMDB, and Supabase RLS keeps each recommendation record private to its owner.
 
 ## System Boundaries
 
@@ -42,7 +42,7 @@ sequenceDiagram
   Fn->>Fn: Zod validation + deterministic rules
   Fn->>TMDB: Search / Credits / Discover
   TMDB-->>Fn: Popular and top-rated candidates
-  Fn-->>UI: Up to 10 recommendations
+  Fn-->>UI: Up to 5 recommendations
   Fn-->>DB: waitUntil writes structured history
   DB-->>Fn: RLS checks auth.uid() = user_id
 ```
@@ -84,10 +84,15 @@ Model output is still untrusted input, so the backend also:
 1. TMDB Search resolves people and keywords. If a name is ambiguous, the request returns an adjustable error instead of guessing.
 2. Movie actors use `with_cast`. Directors, writers, producers, and TV people are matched through credits by department/job before title IDs are intersected.
 3. The Edge Function runs `popularity.desc` and `vote_average.desc` Discover requests in parallel.
-4. Both result sets are interleaved and deduplicated into a pool of up to 20 candidates, then the first 10 are returned.
-5. If there are too few results, only model-inferred genres and keywords may be removed. User-provided constraints always remain.
+4. Both result sets are interleaved and deduplicated into a pool of up to 40 candidates.
+5. If there are too few results, only model-inferred genres and keywords may be removed. Conditions the user states or selects with buttons always remain.
+6. Verify removes titles that break an explicit excluded genre, release year, or original language before rerank, so rejected titles never take a slot. Jev rerank then orders the pool and up to 5 titles are returned.
 
 AI understands the request, TMDB provides real titles, and application code owns validation, search, and ranking.
+
+### Recommendation Logs (`recommendation_logs`)
+
+Each picker request writes one row: the text, the button answers, the query plan, candidates, final picks, and either an error or the duration. Rows hold no user ID. RLS is enabled, and only signed-in users whose `app_metadata.role` is `admin` can read them, at `/admin`.
 
 ## Sign-in Flow
 

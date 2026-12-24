@@ -18,7 +18,12 @@ import {
   getOptionalUserId,
   hasUserAuthorization,
 } from './access.ts'
-import { createHistoryRecord, saveAuthenticatedHistory } from './history.ts'
+import {
+  createHistoryRecord,
+  saveAuthenticatedHistory,
+  saveHistoryInBackground,
+} from './history.ts'
+import { createLogRecord } from './logs.ts'
 
 declare const EdgeRuntime: {
   waitUntil(promise: Promise<unknown>): void
@@ -92,17 +97,17 @@ async function handleRecommendation(req: Request, signal: AbortSignal) {
     return jsonResponse({ error: 'Invalid or expired authentication' }, 401)
   }
 
+  const serviceClient = createClient(
+    supabaseUrl,
+    getRequiredEnv('SUPABASE_SERVICE_ROLE_KEY'),
+  )
   if (!userId) {
     if (Deno.env.get('ANONYMOUS_RECOMMENDATIONS_ENABLED') === 'false') {
       return jsonResponse({ error: 'Anonymous recommendations disabled' }, 503)
     }
-    const quotaClient = createClient(
-      supabaseUrl,
-      getRequiredEnv('SUPABASE_SERVICE_ROLE_KEY'),
-    )
     try {
       const allowed = await consumeAnonymousQuota(
-        quotaClient,
+        serviceClient,
         anonymousDailyLimit(Deno.env.get('ANONYMOUS_DAILY_LIMIT')),
       )
       if (!allowed) {
@@ -119,6 +124,25 @@ async function handleRecommendation(req: Request, signal: AbortSignal) {
     }
   }
 
+  const startedAt = performance.now()
+  const saveLog = (outcome: Parameters<typeof createLogRecord>[2]) => {
+    const record = createLogRecord(
+      request,
+      performance.now() - startedAt,
+      outcome,
+    )
+    saveHistoryInBackground(
+      (task) => EdgeRuntime.waitUntil(task),
+      async () => {
+        const { error } = await serviceClient
+          .from('recommendation_logs')
+          .insert(record)
+        if (error) throw error
+      },
+      (error) => console.error('recommendation log insert failed', error),
+    )
+  }
+
   let result
   try {
     result = await coordinateRecommendations(
@@ -127,6 +151,14 @@ async function handleRecommendation(req: Request, signal: AbortSignal) {
       signal,
     )
   } catch (error) {
+    saveLog({
+      error:
+        error instanceof RecommendationConditionError
+          ? `${error.code}: ${error.condition}`
+          : error instanceof Error
+            ? error.message
+            : 'unknown',
+    })
     if (error instanceof RecommendationConditionError) {
       return jsonResponse(
         { error: error.code, condition: error.condition },
@@ -150,6 +182,12 @@ async function handleRecommendation(req: Request, signal: AbortSignal) {
     result.resolvedPeople,
     result.resolvedKeywords,
   )
+  saveLog({
+    queryPlan,
+    candidates: result.candidates,
+    picks: result.recommendations.map((item) => item.media_snapshot),
+    usedFallback: result.usedFallback,
+  })
   saveAuthenticatedHistory(
     userId,
     (task) => EdgeRuntime.waitUntil(task),

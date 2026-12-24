@@ -10,17 +10,21 @@ import {
 import { hasInferredPreferences } from './rules.ts'
 import {
   buildDiscoverSearchParams,
+  HIDDEN_MAX_VOTES,
   mergeCandidatePools,
   parseKeywordResults,
   parsePersonCredits,
   parsePersonResults,
   parseTmdbMedia,
+  POPULAR_VOTE_TIERS,
   VOTE_COUNT_TIERS,
   type CandidateMedia,
 } from './tmdb.ts'
 import { fetchJson } from './upstream.ts'
 
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3'
+const DISCOVER_PAGE_SIZE = 20
+const RATED_POOL_YEARS = 25
 
 export interface DiscoveryConfig {
   tmdbAccessToken: string
@@ -341,13 +345,40 @@ async function fetchDiscover(
   )
   params.set('language', request.locale === 'zh-TW' ? 'zh-TW' : 'en-US')
   if (castFilter) params.set('with_cast', castFilter)
-  const data = await fetchJson(
-    fetcher,
-    `${TMDB_BASE_URL}/discover/${request.media_type}?${params}`,
-    { signal, headers: tmdbHeaders(config) },
-    'TMDB Discover request failed',
-  )
-  return parseTmdbMedia(data, request.media_type)
+  if (wantsHidden(request)) {
+    params.set('vote_count.lte', String(HIDDEN_MAX_VOTES[request.media_type]))
+  }
+  if (request.answers?.providers?.length) {
+    params.set('watch_region', 'TW')
+    params.set('with_watch_providers', request.answers.providers.join('|'))
+    params.set('with_watch_monetization_types', 'flatrate')
+  }
+  const dateFloor =
+    sortBy === 'vote_average.desc'
+      ? ratedPoolDateFloor(request, plan)
+      : undefined
+  if (dateFloor) {
+    params.set(
+      request.media_type === 'movie'
+        ? 'primary_release_date.gte'
+        : 'first_air_date.gte',
+      dateFloor,
+    )
+  }
+  const fetchPage = async () =>
+    parseTmdbMedia(
+      await fetchJson(
+        fetcher,
+        `${TMDB_BASE_URL}/discover/${request.media_type}?${params}`,
+        { signal, headers: tmdbHeaders(config) },
+        'TMDB Discover request failed',
+      ),
+      request.media_type,
+    )
+  const first = await fetchPage()
+  if (first.length < DISCOVER_PAGE_SIZE) return first
+  params.set('page', '2')
+  return [...first, ...(await fetchPage())]
 }
 
 const OBSCURE_TERMS =
@@ -359,18 +390,55 @@ const NEGATION =
 // "冷門但好看" / "obscure but good": a contrast word starts a new clause.
 const CLAUSE_BREAK = /[，,。.;；!！?？、\n]|但是?|可是|不過|\bbut\b/iu
 
-/** True when the user explicitly asks for little-known titles. */
-export function prefersObscure(text: string) {
+function mentionsWithoutNegation(text: string, terms: RegExp) {
   return text.split(CLAUSE_BREAK).some((clause) => {
-    const match = OBSCURE_TERMS.exec(clause)
+    const match = terms.exec(clause)
     return match !== null && !NEGATION.test(clause.slice(0, match.index))
   })
 }
 
+/** True when the user explicitly asks for little-known titles. */
+export function prefersObscure(text: string) {
+  return mentionsWithoutNegation(text, OBSCURE_TERMS)
+}
+
+const CLASSIC_TERMS =
+  /經典|影史|老片|老電影|舊片|懷舊|復古|\b(?:classics?|vintage|retro|old(?:er)? (?:movies?|films?|shows?|series))\b/iu
+
+/** True when the user explicitly asks for older or classic titles. */
+export function prefersClassic(text: string) {
+  return mentionsWithoutNegation(text, CLASSIC_TERMS)
+}
+
+/**
+ * Release-date floor for the vote_average pool, which otherwise fills with
+ * decades-old titles. It is a default, not a user condition, so it is
+ * skipped once the user says anything about era or names a person.
+ */
+function ratedPoolDateFloor(request: RecommendationRequest, plan: ContextPlan) {
+  const { release_year_min, release_year_max } = plan.hard_constraints
+  if (
+    release_year_min ||
+    release_year_max ||
+    plan.people.length ||
+    prefersClassic(request.request)
+  )
+    return undefined
+  return `${new Date().getFullYear() - RATED_POOL_YEARS}-01-01`
+}
+
+function wantsHidden({ request, answers }: RecommendationRequest) {
+  return answers?.popularity
+    ? answers.popularity === 'hidden'
+    : prefersObscure(request)
+}
+
 function voteCountTiers(request: RecommendationRequest) {
+  if (request.answers?.popularity === 'popular')
+    return POPULAR_VOTE_TIERS[request.media_type]
   const tiers = VOTE_COUNT_TIERS[request.media_type]
   // A hidden-gem request should not be limited to widely voted titles.
-  return prefersObscure(request.request) ? tiers.slice(-1) : tiers
+  return wantsHidden(request) ? tiers.slice(-1) : tiers
 }
 
 /**

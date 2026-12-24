@@ -1,0 +1,291 @@
+{
+  "suiteVersion": 1,
+  "impl": ".",
+  "repeat": 2,
+  "judgeModel": "gpt-6-luna",
+  "planningModel": "gpt-6-luna",
+  "summary": {
+    "returned": 4.666666666666667,
+    "emptyOverviewRate": 0,
+    "familiarRate": 0.6666666666666666,
+    "poolEmptyOverviewRate": 0,
+    "recentRate": 0.8666666666666667,
+    "streamableRate": 0.85,
+    "violations": 0,
+    "overlap": 0.9444444444444445,
+    "poolSize": 40,
+    "meanRating": 7.887655555555557,
+    "medianVotes": 9363,
+    "ms": 2363.0440243333337,
+    "precision": 0.8666666666666667,
+    "ndcg": 0.9397381659328942,
+    "failures": 0
+  },
+  "goals": [
+    {
+      "goal": "top-5 空白簡介率 ≤ 5%",
+      "status": "pass"
+    },
+    {
+      "goal": "top-5 中知名作品（電影 ≥ 1000 票、影集 ≥ 300 票）比例 ≥ 70%（不含要求冷門片的題目）",
+      "status": "fail"
+    }
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "",
+      "answers": {
+        "mood": "relaxed",
+        "runtime": "under_120",
+        "providers": [8, 337]
+      },
+      "description": "禮拜五下班，只想輕鬆一下，有 Netflix 和 Disney+",
+      "ok": true,
+      "ms": 2243.8993330000003,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 0.4,
+      "medianVotes": 13441,
+      "meanRating": 7.659000000000001,
+      "streamableRate": 1,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 1,
+      "ndcg": 1,
+      "overlap": 1,
+      "titles": [
+        [
+          "史瑞克 (2001, 19804 票)",
+          "小鬼當家 (1990, 13441 票)",
+          "玩具總動員 (1995, 21043 票)",
+          "克勞斯：聖誕節的秘密 (2019, 5036 票)",
+          "小鬼當家2：紐約迷途記 (1992, 11270 票)"
+        ],
+        [
+          "史瑞克 (2001, 19804 票)",
+          "小鬼當家 (1990, 13441 票)",
+          "玩具總動員 (1995, 21043 票)",
+          "克勞斯：聖誕節的秘密 (2019, 5036 票)",
+          "小鬼當家2：紐約迷途記 (1992, 11270 票)"
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "",
+      "answers": {
+        "mood": "heartwarming",
+        "era": "recent"
+      },
+      "description": "想看溫暖療癒、近五年的電影",
+      "ok": true,
+      "ms": 1989.9790205,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 1,
+      "medianVotes": 3340,
+      "meanRating": 8.026399999999999,
+      "streamableRate": 1,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.7,
+      "ndcg": 0.8211573095102785,
+      "overlap": 1,
+      "titles": [
+        [
+          "荒野機器人 (2024, 7000 票)",
+          "滯留生 (2023, 2901 票)",
+          "吉勒摩·戴托羅之皮諾丘 (2022, 3583 票)",
+          "馴龍高手 (2025, 3340 票)",
+          "明亮燦爛的你 (2026, 1072 票)"
+        ],
+        [
+          "荒野機器人 (2024, 7000 票)",
+          "滯留生 (2023, 2901 票)",
+          "馴龍高手 (2025, 3340 票)",
+          "吉勒摩·戴托羅之皮諾丘 (2022, 3583 票)",
+          "明亮燦爛的你 (2026, 1072 票)"
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "",
+      "answers": {
+        "mood": "thrilling",
+        "popularity": "popular"
+      },
+      "description": "想看很多人看過的刺激電影",
+      "ok": true,
+      "ms": 2352.931479,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 0.8,
+      "medianVotes": 33761,
+      "meanRating": 8.3246,
+      "streamableRate": 0.8,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 1,
+      "ndcg": 1,
+      "overlap": 1,
+      "titles": [
+        [
+          "黑暗騎士 (2008, 37773 票)",
+          "全面啟動 (2010, 41126 票)",
+          "隔離島 (2010, 27099 票)",
+          "復仇者聯盟：無限之戰 (2018, 33761 票)",
+          "駭客任務 (1999, 29611 票)"
+        ],
+        [
+          "黑暗騎士 (2008, 37773 票)",
+          "全面啟動 (2010, 41126 票)",
+          "駭客任務 (1999, 29611 票)",
+          "隔離島 (2010, 27099 票)",
+          "復仇者聯盟：無限之戰 (2018, 33761 票)"
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "",
+      "answers": {
+        "mood": "mind_bending",
+        "popularity": "hidden"
+      },
+      "description": "想看冷門一點的燒腦電影",
+      "ok": true,
+      "ms": 1985.365313,
+      "returned": 3,
+      "emptyOverviewRate": 0,
+      "familiarRate": 0,
+      "recentRate": 1,
+      "medianVotes": 348,
+      "meanRating": 7.603333333333334,
+      "streamableRate": 1,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.5,
+      "ndcg": 0.8172716860870861,
+      "overlap": 1,
+      "titles": [
+        [
+          "不存在的罪人 (2026, 909 票)",
+          "以他之名 (2026, 348 票)",
+          "誤殺瞞天記2 (2022, 143 票)"
+        ],
+        [
+          "不存在的罪人 (2026, 909 票)",
+          "以他之名 (2026, 348 票)",
+          "誤殺瞞天記2 (2022, 143 票)"
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "",
+      "answers": {
+        "mood": "romantic",
+        "era": "modern",
+        "providers": [8]
+      },
+      "description": "在 Netflix 上看浪漫的電影，2000 年後",
+      "ok": true,
+      "ms": 2071.1122084999997,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 1,
+      "medianVotes": 5216,
+      "meanRating": 7.683400000000001,
+      "streamableRate": 1,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 1,
+      "ndcg": 1,
+      "overlap": 1,
+      "titles": [
+        [
+          "手札情緣 (2004, 13191 票)",
+          "愛的過去進行式 (2018, 8845 票)",
+          "紫心愛戀 (2022, 3001 票)",
+          "親親小站 2 (2020, 5216 票)",
+          "心動隔扇窗 (2022, 3407 票)"
+        ],
+        [
+          "手札情緣 (2004, 13191 票)",
+          "紫心愛戀 (2022, 3001 票)",
+          "愛的過去進行式 (2018, 8845 票)",
+          "親親小站 2 (2020, 5216 票)",
+          "心動隔扇窗 (2022, 3407 票)"
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "tag": "answers",
+      "locale": "zh-TW",
+      "media_type": "tv",
+      "request": "想看日劇",
+      "answers": {
+        "mood": "relaxed"
+      },
+      "description": "想看輕鬆好笑的日劇",
+      "ok": true,
+      "ms": 3534.9767920000013,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 0,
+      "recentRate": 1,
+      "medianVotes": 72,
+      "meanRating": 8.0292,
+      "streamableRate": 0.30000000000000004,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 1,
+      "ndcg": 1,
+      "overlap": 0.6666666666666666,
+      "titles": [
+        [
+          "我是大哥大 (2018, 57 票)",
+          "如果30歲還是處男，似乎就能成為魔法師 (2020, 91 票)",
+          "被擦掉的初戀 (2021, 72 票)",
+          "小鎮星熱點 (2025, 36 票)",
+          "王牌大律師 (2012, 100 票)"
+        ],
+        [
+          "我是大哥大 (2018, 57 票)",
+          "如果30歲還是處男，似乎就能成為魔法師 (2020, 91 票)",
+          "被擦掉的初戀 (2021, 72 票)",
+          "王牌大律師 (2012, 100 票)",
+          "絕對會變成 BL 的世界 VS 絕不想變成 BL 的男人 (2021, 46 票)"
+        ]
+      ]
+    }
+  ]
+}

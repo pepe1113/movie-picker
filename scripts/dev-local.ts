@@ -66,6 +66,16 @@ if (!local) {
   local = statusVariables()
 }
 
+// `supabase start` skips new migrations when the local database already exists.
+if (
+  Bun.spawnSync(['supabase', 'migration', 'up', '--local'], {
+    stdout: 'inherit',
+    stderr: 'inherit',
+  }).exitCode !== 0
+) {
+  throw new Error('Local migrations failed')
+}
+
 const apiUrl = local?.API_URL
 const anonKey = local?.ANON_KEY ?? local?.PUBLISHABLE_KEY
 if (!apiUrl || !anonKey) {
@@ -127,6 +137,7 @@ try {
 
   console.log('Local app: http://127.0.0.1:5174')
   console.log('Use "Local test sign-in" to test the AI picker and history.')
+  console.log('To open /admin, sign in and then run: bun run admin:local')
   await Promise.race([edge.exited, frontend.exited])
 } finally {
   stop()

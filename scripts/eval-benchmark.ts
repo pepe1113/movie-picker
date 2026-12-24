@@ -6,9 +6,13 @@
 //   bun run eval:benchmark -- --impl ../main-tree  # another checkout, e.g. a baseline
 //   bun run eval:benchmark -- --baseline evals/results/<file>.json
 //   bun run eval:benchmark -- --no-judge           # label-free signals only
+//   bun run eval:benchmark -- --suite evals/benchmark/answers.json  # button answers
+//   bun run eval:benchmark -- --repeat 1           # skip the stability check
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { prefersObscure } from '../supabase/functions/recommend-movies/discovery.ts'
+import { constraintViolations } from '../supabase/functions/recommend-movies/verify.ts'
+import type { RecommendationRequest } from '../supabase/functions/recommend-movies/domain.ts'
 import type { CandidateMedia } from '../supabase/functions/recommend-movies/tmdb.ts'
 import {
   averageBy,
@@ -16,6 +20,7 @@ import {
   listSignals,
   ndcgAtK,
   precisionAtK,
+  repeatOverlap,
   type Grade,
 } from './eval/metrics.ts'
 
@@ -25,6 +30,9 @@ interface BenchmarkCase {
   locale: 'zh-TW' | 'en'
   media_type: 'movie' | 'tv'
   request: string
+  answers?: RecommendationRequest['answers']
+  /** What the answers mean, for the judge; used when there is no request. */
+  description?: string
 }
 
 function arg(name: string) {
@@ -40,9 +48,12 @@ function env(name: string, fallback?: string) {
 }
 
 const impl = resolve(arg('--impl') ?? '.')
+const repeat = Math.max(1, Number(arg('--repeat') ?? 2) || 1)
+// Each case fans out to dozens of Jev calls, so only a few run at once.
+const CONCURRENCY = 4
 const judgeEnabled = !process.argv.includes('--no-judge')
 const suite = JSON.parse(
-  readFileSync('evals/benchmark/cases.json', 'utf8'),
+  readFileSync(arg('--suite') ?? 'evals/benchmark/cases.json', 'utf8'),
 ) as {
   version: number
   cases: BenchmarkCase[]
@@ -90,7 +101,7 @@ async function judge(
         {
           role: 'system',
           content:
-            'You grade movie recommendations. For each item return 2 if its core story or viewing experience clearly fits the request, 1 if it fits partly, 0 if it does not fit or there is no evidence. Use your own knowledge of the title, not only the overview. Reply as {"grades":[{"id":number,"grade":0|1|2}]}.',
+            'You grade movie recommendations. For each item return 2 if its core story or viewing experience clearly fits the request, 1 if it fits partly, 0 if it does not fit or there is no evidence. Use your own knowledge of the title, not only the overview. Reply as JSON: {"grades":[{"id":number,"grade":0|1|2}]}.',
         },
         {
           role: 'user',
@@ -118,60 +129,104 @@ async function judge(
   return items.map((m) => byId.get(m.id) ?? 0)
 }
 
-type Row = BenchmarkCase &
-  ReturnType<typeof listSignals> & {
-    ok: true
-    ms: number
-    titles: string[]
-    poolEmptyOverviewRate: number
-    precision?: number
-    ndcg?: number
-  }
-type FailedRow = BenchmarkCase & { ok: false; error: string }
-const rows: (Row | FailedRow)[] = []
-for (const item of cases) {
+/** Share of titles on a flat-rate streaming service in Taiwan. */
+async function streamableRate(items: CandidateMedia[]) {
+  const found = await Promise.all(
+    items.map(async (m) => {
+      const response = await fetch(
+        `https://api.themoviedb.org/3/${m.media_type}/${m.id}/watch/providers`,
+        { headers: { Authorization: `Bearer ${config.tmdbAccessToken}` } },
+      )
+      if (!response.ok)
+        throw new Error(`watch providers failed: ${response.status}`)
+      const data = (await response.json()) as {
+        results?: { TW?: { flatrate?: unknown[] } }
+      }
+      return Boolean(data.results?.TW?.flatrate?.length)
+    }),
+  )
+  return items.length ? found.filter(Boolean).length / items.length : Number.NaN
+}
+
+async function runOnce(item: BenchmarkCase) {
   const startedAt = performance.now()
-  try {
-    const result = await coordinateRecommendations(
-      {
-        request: item.request,
-        locale: item.locale,
-        media_type: item.media_type,
-      },
-      config,
-      AbortSignal.timeout(60_000),
-    )
-    const ms = performance.now() - startedAt
-    const picked = result.recommendations.map(
-      (r) => r.media_snapshot as CandidateMedia,
-    )
-    // Judging the whole pool gives nDCG an ideal order to compare against.
-    const poolGrades = await judge(item.request, result.candidates)
-    const gradeOf = new Map(
-      result.candidates.map((m, i) => [m.id, poolGrades[i] ?? 0]),
-    )
-    const grades = picked.map((m) => gradeOf.get(m.id) ?? 0)
-    rows.push({
-      ...item,
-      ok: true as const,
+  const result = await coordinateRecommendations(
+    {
+      request: item.request,
+      locale: item.locale,
+      media_type: item.media_type,
+      ...(item.answers ? { answers: item.answers } : {}),
+    },
+    config,
+    AbortSignal.timeout(60_000),
+  )
+  const ms = performance.now() - startedAt
+  const picked = result.recommendations.map(
+    (r) => r.media_snapshot as CandidateMedia,
+  )
+  // Judging the whole pool gives nDCG an ideal order to compare against.
+  const poolGrades = await judge(
+    item.description ?? item.request,
+    result.candidates,
+  )
+  const gradeOf = new Map(
+    result.candidates.map((m, i) => [m.id, poolGrades[i] ?? 0]),
+  )
+  const grades = picked.map((m) => gradeOf.get(m.id) ?? 0)
+  return {
+    ids: picked.map((m) => m.id),
+    titles: picked.map((m) => `${title(m)} (${year(m)}, ${m.vote_count} 票)`),
+    metrics: {
       ms,
-      titles: picked.map((m) => `${title(m)} (${year(m)}, ${m.vote_count} 票)`),
       ...listSignals(picked, {
         exemptFamiliarity: prefersObscure(item.request),
       }),
+      streamableRate: await streamableRate(picked),
+      violations: picked.filter(
+        (m) => constraintViolations(m, result.plan.hard_constraints).length,
+      ).length,
+      poolSize: result.candidates.length,
       poolEmptyOverviewRate: listSignals(result.candidates).emptyOverviewRate,
       ...(judgeEnabled
         ? { precision: precisionAtK(grades), ndcg: ndcgAtK(grades, poolGrades) }
         : {}),
-    })
-    console.error(
-      `#${item.id} ok ${Math.round(ms)}ms ${picked.map(title).join(' / ')}`,
-    )
-  } catch (error) {
-    rows.push({ ...item, ok: false as const, error: String(error) })
-    console.error(`#${item.id} failed: ${String(error)}`)
+    },
   }
 }
+
+type Metrics = Awaited<ReturnType<typeof runOnce>>['metrics'] & {
+  overlap: number
+}
+type Row = BenchmarkCase & Metrics & { ok: true; titles: string[][] }
+type FailedRow = BenchmarkCase & { ok: false; error: string }
+
+async function runCase(item: BenchmarkCase): Promise<Row | FailedRow> {
+  try {
+    const runs = await Promise.all(
+      Array.from({ length: repeat }, () => runOnce(item)),
+    )
+    console.error(`#${item.id} ok ${runs[0]!.titles.join(' / ')}`)
+    return {
+      ...item,
+      ok: true,
+      ...averageBy(runs.map((run) => run.metrics)),
+      overlap: repeatOverlap(runs.map((run) => run.ids)),
+      titles: runs.map((run) => run.titles),
+    }
+  } catch (error) {
+    console.error(`#${item.id} failed: ${String(error)}`)
+    return { ...item, ok: false, error: String(error) }
+  }
+}
+
+const rows: (Row | FailedRow)[] = []
+const queue = [...cases.entries()]
+await Promise.all(
+  Array.from({ length: CONCURRENCY }, async () => {
+    for (let next = queue.shift(); next; next = queue.shift())
+      rows[next[0]] = await runCase(next[1])
+  }),
+)
 
 const ok = rows.filter((r): r is Row => r.ok)
 const metricKeys = (r: Row) => ({
@@ -179,6 +234,11 @@ const metricKeys = (r: Row) => ({
   emptyOverviewRate: r.emptyOverviewRate,
   familiarRate: r.familiarRate,
   poolEmptyOverviewRate: r.poolEmptyOverviewRate,
+  recentRate: r.recentRate,
+  streamableRate: r.streamableRate,
+  violations: r.violations,
+  overlap: r.overlap,
+  poolSize: r.poolSize,
   meanRating: r.meanRating,
   medianVotes: r.medianVotes,
   ms: r.ms,
@@ -216,7 +276,8 @@ writeFileSync(
   JSON.stringify(
     {
       suiteVersion: suite.version,
-      impl,
+      impl: arg('--impl') ?? '.',
+      repeat,
       judgeModel,
       planningModel: config.openaiModel,
       summary,

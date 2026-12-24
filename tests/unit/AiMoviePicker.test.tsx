@@ -7,6 +7,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { MediaItem, Movie, TvShow } from '@/services/tmdb/types'
 import { requestContextRecommendations } from '@/services/supabase/aiRecommendations'
 import { useAuthStore } from '@/stores/authStore'
+import { usePickerStore } from '@/stores/pickerStore'
 
 vi.mock('@/services/supabase/aiRecommendations', () => ({
   MAX_MOVIE_REQUEST_LENGTH: 500,
@@ -47,6 +48,7 @@ beforeAll(() => {
 afterEach(() => {
   vi.useRealTimers()
   vi.clearAllMocks()
+  usePickerStore.setState({ providers: [] })
   useAuthStore.setState({
     user: null,
     isAuthenticated: false,
@@ -208,10 +210,47 @@ describe('AiMoviePicker', () => {
       expect(screen.queryByText(prompt)).not.toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: new RegExp(label) }))
 
-      expect(screen.getByLabelText('觀影需求')).toHaveValue(prompt)
+      expect(screen.getByLabelText('想補充什麼？（選填）')).toHaveValue(prompt)
       expect(requestContextRecommendations).not.toHaveBeenCalled()
     },
   )
+
+  it('submits with buttons alone and remembers the chosen services', async () => {
+    const user = userEvent.setup()
+    vi.mocked(requestContextRecommendations).mockResolvedValue(result())
+
+    await renderPicker()
+    await user.click(screen.getByRole('button', { name: /輕鬆好笑/ }))
+    await user.click(screen.getByRole('button', { name: '2 小時內' }))
+    await user.click(screen.getByRole('button', { name: 'Netflix' }))
+    await user.click(screen.getByRole('button', { name: '幫我選片' }))
+
+    expect(requestContextRecommendations).toHaveBeenCalledWith(
+      '',
+      'zh-TW',
+      'movie',
+      expect.any(AbortSignal),
+      { mood: 'relaxed', runtime: 'under_120', providers: [8] },
+    )
+
+    await user.click(await screen.findByRole('button', { name: '重新選片' }))
+    expect(screen.getByRole('button', { name: 'Netflix' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: /輕鬆好笑/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+  })
+
+  it('asks for movie length only', async () => {
+    const user = userEvent.setup()
+    await renderPicker()
+    expect(screen.getByText('有多少時間？')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '影集' }))
+    expect(screen.queryByText('有多少時間？')).not.toBeInTheDocument()
+  })
 
   it('supports keyboard template selection and clears the input error', async () => {
     const user = userEvent.setup()
@@ -220,7 +259,9 @@ describe('AiMoviePicker', () => {
     await renderPicker()
     expect(screen.getByRole('group', { name: '快速開始' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '幫我選片' }))
-    expect(screen.getByText('請至少輸入兩個字的觀影需求。')).toBeInTheDocument()
+    expect(
+      screen.getByText('請選一個感覺，或至少輸入兩個字。'),
+    ).toBeInTheDocument()
 
     const template = screen.getByRole('button', {
       name: requestTemplates[0][0],
@@ -228,11 +269,11 @@ describe('AiMoviePicker', () => {
     template.focus()
     await user.keyboard('{Enter}')
 
-    expect(screen.getByLabelText('觀影需求')).toHaveValue(
+    expect(screen.getByLabelText('想補充什麼？（選填）')).toHaveValue(
       requestTemplates[0][1],
     )
     expect(
-      screen.queryByText('請至少輸入兩個字的觀影需求。'),
+      screen.queryByText('請選一個感覺，或至少輸入兩個字。'),
     ).not.toBeInTheDocument()
     expect(requestContextRecommendations).not.toHaveBeenCalled()
   })
@@ -247,7 +288,10 @@ describe('AiMoviePicker', () => {
       screen.getByText('不用登入也能試用；登入後會保存推薦紀錄。'),
     ).toBeInTheDocument()
 
-    await user.type(screen.getByLabelText('觀影需求'), '想看一部輕鬆喜劇')
+    await user.type(
+      screen.getByLabelText('想補充什麼？（選填）'),
+      '想看一部輕鬆喜劇',
+    )
     await user.click(screen.getByRole('button', { name: '幫我選片' }))
 
     expect(requestContextRecommendations).toHaveBeenCalledOnce()
@@ -268,7 +312,7 @@ describe('AiMoviePicker', () => {
 
     await renderPicker()
     await user.type(
-      screen.getByLabelText('觀影需求'),
+      screen.getByLabelText('想補充什麼？（選填）'),
       '很無聊，想刺激一點但不要恐怖片。',
     )
     await user.click(screen.getByRole('button', { name: '幫我選片' }))
@@ -278,6 +322,7 @@ describe('AiMoviePicker', () => {
       'zh-TW',
       'movie',
       expect.any(AbortSignal),
+      {},
     )
     expect(screen.queryByText('Context Pick')).not.toBeInTheDocument()
 
@@ -304,7 +349,7 @@ describe('AiMoviePicker', () => {
     })
 
     await renderPicker()
-    fireEvent.change(screen.getByLabelText('觀影需求'), {
+    fireEvent.change(screen.getByLabelText('想補充什麼？（選填）'), {
       target: { value: '想看輕鬆電影' },
     })
     fireEvent.click(screen.getByRole('button', { name: '幫我選片' }))
@@ -320,12 +365,12 @@ describe('AiMoviePicker', () => {
     )
 
     await renderPicker()
-    fireEvent.change(screen.getByLabelText('觀影需求'), {
+    fireEvent.change(screen.getByLabelText('想補充什麼？（選填）'), {
       target: { value: '想看輕鬆的電影' },
     })
     fireEvent.click(screen.getByRole('button', { name: '幫我選片' }))
 
-    expect(screen.getByLabelText('觀影需求')).not.toBeVisible()
+    expect(screen.getByLabelText('想補充什麼？（選填）')).not.toBeVisible()
     expect(screen.getByRole('status')).toHaveTextContent(
       '正在請店員推薦一部片...',
     )
@@ -382,7 +427,10 @@ describe('AiMoviePicker', () => {
 
     await renderPicker()
     await user.click(screen.getByRole('button', { name: '影集' }))
-    await user.type(screen.getByLabelText('觀影需求'), '我想看點題材輕鬆的日劇')
+    await user.type(
+      screen.getByLabelText('想補充什麼？（選填）'),
+      '我想看點題材輕鬆的日劇',
+    )
     await user.click(screen.getByRole('button', { name: '幫我選片' }))
 
     expect(requestContextRecommendations).toHaveBeenCalledWith(
@@ -390,6 +438,7 @@ describe('AiMoviePicker', () => {
       'zh-TW',
       'tv',
       expect.any(AbortSignal),
+      {},
     )
     expect(await screen.findByText('Light Japanese Show')).toBeInTheDocument()
   })
@@ -402,7 +451,10 @@ describe('AiMoviePicker', () => {
       .mockResolvedValueOnce(result())
 
     await renderPicker()
-    await user.type(screen.getByLabelText('觀影需求'), '心情不好，想轉換心情。')
+    await user.type(
+      screen.getByLabelText('想補充什麼？（選填）'),
+      '心情不好，想轉換心情。',
+    )
     await user.click(screen.getByRole('button', { name: '幫我選片' }))
 
     expect(
@@ -423,7 +475,10 @@ describe('AiMoviePicker', () => {
     )
 
     await renderPicker()
-    await user.type(screen.getByLabelText('觀影需求'), '只想看非常特定的電影')
+    await user.type(
+      screen.getByLabelText('想補充什麼？（選填）'),
+      '只想看非常特定的電影',
+    )
     await user.click(screen.getByRole('button', { name: '幫我選片' }))
 
     expect(
@@ -432,7 +487,7 @@ describe('AiMoviePicker', () => {
       ),
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '調整觀影需求' }))
-    expect(screen.getByLabelText('觀影需求')).toBeInTheDocument()
+    expect(screen.getByLabelText('想補充什麼？（選填）')).toBeInTheDocument()
   })
 
   it('uses movie overview for a fallback without a fake reason', async () => {
@@ -452,7 +507,10 @@ describe('AiMoviePicker', () => {
     )
 
     await renderPicker()
-    await user.type(screen.getByLabelText('觀影需求'), '想看近年的日語療癒電影')
+    await user.type(
+      screen.getByLabelText('想補充什麼？（選填）'),
+      '想看近年的日語療癒電影',
+    )
     await user.click(screen.getByRole('button', { name: '幫我選片' }))
 
     expect(await screen.findByText('Fallback Pick')).toBeInTheDocument()

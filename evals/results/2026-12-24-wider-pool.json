@@ -1,0 +1,920 @@
+{
+  "suiteVersion": 2,
+  "impl": ".",
+  "repeat": 2,
+  "judgeModel": "gpt-6-luna",
+  "planningModel": "gpt-6-luna",
+  "summary": {
+    "returned": 4.333333333333333,
+    "emptyOverviewRate": 0,
+    "familiarRate": 0.852536231884058,
+    "poolEmptyOverviewRate": 0,
+    "recentRate": 0.8211805555555557,
+    "streamableRate": 0.6256944444444446,
+    "violations": 0,
+    "overlap": 0.8737599206349208,
+    "poolSize": 28.541666666666668,
+    "meanRating": 7.86977986111111,
+    "medianVotes": 9896.666666666666,
+    "ms": 4010.7833106666662,
+    "precision": 0.7041666666666669,
+    "ndcg": 0.8848355907548134,
+    "failures": 1
+  },
+  "goals": [
+    {
+      "goal": "top-5 空白簡介率 ≤ 5%",
+      "status": "pass"
+    },
+    {
+      "goal": "top-5 中知名作品（電影 ≥ 1000 票、影集 ≥ 300 票）比例 ≥ 70%（不含要求冷門片的題目）",
+      "status": "pass"
+    },
+    {
+      "goal": "Precision@5 不低於基準 5 個百分點以上",
+      "status": "pass"
+    },
+    {
+      "goal": "nDCG@5 不低於基準 0.03 以上",
+      "status": "pass"
+    }
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "tag": "mood",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "最近工作很挫折，想看能讓我重新找回工作動力、靠努力突破困境的電影。",
+      "ok": true,
+      "ms": 5906.0527705,
+      "returned": 3,
+      "emptyOverviewRate": 0,
+      "familiarRate": 0.3333333333333333,
+      "recentRate": 1,
+      "medianVotes": 409,
+      "meanRating": 6.918333333333333,
+      "streamableRate": 0.3333333333333333,
+      "violations": 0,
+      "poolSize": 3,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.6,
+      "ndcg": 1,
+      "overlap": 1,
+      "titles": [
+        [
+          "船上的男孩 (2023, 409 票)",
+          "唯舞獨尊 (2008, 314 票)",
+          "極限長征 (2024, 1048 票)"
+        ],
+        [
+          "船上的男孩 (2023, 409 票)",
+          "唯舞獨尊 (2008, 314 票)",
+          "極限長征 (2024, 1048 票)"
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "tag": "mood",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "下班很累，想看輕鬆溫暖、不要沉重也不要恐怖的電影。",
+      "ok": true,
+      "ms": 4428.7770205,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 0.6,
+      "medianVotes": 11832,
+      "meanRating": 7.9964,
+      "streamableRate": 0.8,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.7,
+      "ndcg": 0.8817600698383761,
+      "overlap": 1,
+      "titles": [
+        [
+          "霍爾的移動城堡 (2004, 11832 票)",
+          "你的名字 (2016, 13342 票)",
+          "奇幻變身大冒險 (2026, 2363 票)",
+          "小鬼當家 (1990, 13440 票)",
+          "小鬼當家2：紐約迷途記 (1992, 11270 票)"
+        ],
+        [
+          "霍爾的移動城堡 (2004, 11832 票)",
+          "小鬼當家 (1990, 13440 票)",
+          "奇幻變身大冒險 (2026, 2363 票)",
+          "你的名字 (2016, 13342 票)",
+          "小鬼當家2：紐約迷途記 (1992, 11270 票)"
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "tag": "genre",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "想看適合情侶約會的浪漫喜劇，甜蜜、有趣，不要悲傷的愛情故事。",
+      "ok": true,
+      "ms": 6642.1420415,
+      "returned": 3,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 1,
+      "medianVotes": 5965,
+      "meanRating": 7.4813333333333345,
+      "streamableRate": 1,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.30000000000000004,
+      "ndcg": 0.8304927046053607,
+      "overlap": 1,
+      "titles": [
+        [
+          "戀愛沒有假期 (2006, 5965 票)",
+          "真愛留聲 (2026, 1101 票)",
+          "愛是您・愛是我 (2003, 7834 票)"
+        ],
+        [
+          "戀愛沒有假期 (2006, 5965 票)",
+          "愛是您・愛是我 (2003, 7834 票)",
+          "真愛留聲 (2026, 1101 票)"
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "tag": "genre",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "想看有巧妙反轉、需要動腦的懸疑電影，不要恐怖片。",
+      "ok": true,
+      "ms": 6154.026396000001,
+      "returned": 3.5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 0.875,
+      "recentRate": 0.7083333333333333,
+      "medianVotes": 2171.5,
+      "meanRating": 6.960875,
+      "streamableRate": 0.7083333333333333,
+      "violations": 0,
+      "poolSize": 7,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.4,
+      "ndcg": 0.6929611104502449,
+      "overlap": 0.75,
+      "titles": [
+        [
+          "靈異第六感 (1999, 13805 票)",
+          "索命記憶 (2013, 2491 票)",
+          "特種部隊 (2003, 1213 票)"
+        ],
+        [
+          "靈異第六感 (1999, 13805 票)",
+          "索命記憶 (2013, 2491 票)",
+          "特種部隊 (2003, 1213 票)",
+          "開箱靈魂 (2024, 946 票)"
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "tag": "family",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "週末想和家人一起看溫馨的動畫電影，重視親情和互相支持。",
+      "ok": true,
+      "ms": 3923.9238539999997,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 0.8,
+      "recentRate": 1,
+      "medianVotes": 10590,
+      "meanRating": 7.6318,
+      "streamableRate": 0.8,
+      "violations": 0,
+      "poolSize": 12,
+      "poolEmptyOverviewRate": 0,
+      "precision": 1,
+      "ndcg": 1,
+      "overlap": 1,
+      "titles": [
+        [
+          "魔法滿屋 (2021, 10590 票)",
+          "米家大戰機器人 (2021, 3649 票)",
+          "腦筋急轉彎 (2015, 24377 票)",
+          "超人特攻隊 (2004, 19718 票)",
+          "未來的未來 (2018, 910 票)"
+        ],
+        [
+          "魔法滿屋 (2021, 10590 票)",
+          "米家大戰機器人 (2021, 3649 票)",
+          "腦筋急轉彎 (2015, 24377 票)",
+          "超人特攻隊 (2004, 19718 票)",
+          "未來的未來 (2018, 910 票)"
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "tag": "person",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "我想看 2010 年之後的科幻片，不要太冷門，最好有 Amy Adams。",
+      "ok": true,
+      "ms": 4399.422770499999,
+      "returned": 3,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 1,
+      "medianVotes": 16980,
+      "meanRating": 6.788,
+      "streamableRate": 1,
+      "violations": 0,
+      "poolSize": 5,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.4,
+      "ndcg": 0.8081430682452684,
+      "overlap": 1,
+      "titles": [
+        [
+          "異星入境 (2016, 20445 票)",
+          "超人：鋼鐵英雄 (2013, 16980 票)",
+          "正義聯盟 (2017, 14234 票)"
+        ],
+        [
+          "異星入境 (2016, 20445 票)",
+          "超人：鋼鐵英雄 (2013, 16980 票)",
+          "正義聯盟 (2017, 14234 票)"
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "tag": "language",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "想看節奏慢、讓人平靜療癒的日語電影，不要暴力和恐怖。",
+      "ok": true,
+      "ms": 4410.301583,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 0.8,
+      "medianVotes": 2247,
+      "meanRating": 8.0854,
+      "streamableRate": 0.8,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.8,
+      "ndcg": 0.9075755242149839,
+      "overlap": 1,
+      "titles": [
+        [
+          "我的完美日常 (2023, 2247 票)",
+          "龍貓 (1988, 9391 票)",
+          "狼的孩子雨和雪 (2012, 2610 票)",
+          "輝耀姬物語 (2013, 2116 票)",
+          "螢火之森 (2011, 1286 票)"
+        ],
+        [
+          "我的完美日常 (2023, 2247 票)",
+          "龍貓 (1988, 9391 票)",
+          "狼的孩子雨和雪 (2012, 2610 票)",
+          "螢火之森 (2011, 1286 票)",
+          "輝耀姬物語 (2013, 2116 票)"
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "tag": "tv",
+      "locale": "zh-TW",
+      "media_type": "tv",
+      "request": "想看辦公室背景、輕鬆搞笑的影集，適合下班放鬆。",
+      "ok": true,
+      "ms": 3460.998375000001,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 0.6,
+      "recentRate": 1,
+      "medianVotes": 1043,
+      "meanRating": 7.964799999999999,
+      "streamableRate": 0.4,
+      "violations": 0,
+      "poolSize": 10,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.9,
+      "ndcg": 0.9562649741625527,
+      "overlap": 1,
+      "titles": [
+        [
+          "我們的辦公室 (2005, 5852 票)",
+          "IT 狂人 (2006, 1792 票)",
+          "辦公室風雲 (2001, 1043 票)",
+          "Stromberg (2004, 142 票)",
+          "衝吧烈子 (2018, 178 票)"
+        ],
+        [
+          "我們的辦公室 (2005, 5852 票)",
+          "IT 狂人 (2006, 1792 票)",
+          "辦公室風雲 (2001, 1043 票)",
+          "Stromberg (2004, 142 票)",
+          "衝吧烈子 (2018, 178 票)"
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "tag": "mood",
+      "locale": "en",
+      "media_type": "movie",
+      "request": "I want an inspiring movie about starting over after career failure, with perseverance rather than revenge.",
+      "ok": false,
+      "error": "Error: unresolved_keyword"
+    },
+    {
+      "id": 10,
+      "tag": "theme",
+      "locale": "en",
+      "media_type": "movie",
+      "request": "Recommend a thoughtful science fiction movie about human connection, not an action-heavy space battle.",
+      "ok": true,
+      "ms": 3169.558666500001,
+      "returned": 1,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 0,
+      "medianVotes": 1175,
+      "meanRating": 7.021,
+      "streamableRate": 0,
+      "violations": 0,
+      "poolSize": 11,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.2,
+      "ndcg": 0.6062493248765826,
+      "overlap": 1,
+      "titles": [["Enemy Mine (1985, 1175 票)"], ["Enemy Mine (1985, 1175 票)"]]
+    },
+    {
+      "id": 11,
+      "tag": "acclaim",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "想看口碑很好的韓國犯罪驚悚片。",
+      "ok": true,
+      "ms": 3429.6829789999992,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 1,
+      "medianVotes": 1810,
+      "meanRating": 7.8111999999999995,
+      "streamableRate": 0.4,
+      "violations": 0,
+      "poolSize": 24,
+      "poolEmptyOverviewRate": 0,
+      "precision": 1,
+      "ndcg": 1,
+      "overlap": 1,
+      "titles": [
+        [
+          "殺人回憶 (2003, 5060 票)",
+          "看見魔鬼 (2010, 3296 票)",
+          "大叔 (2010, 1614 票)",
+          "追擊者 (2008, 1717 票)",
+          "非常母親 (2009, 1810 票)"
+        ],
+        [
+          "殺人回憶 (2003, 5060 票)",
+          "看見魔鬼 (2010, 3296 票)",
+          "非常母親 (2009, 1810 票)",
+          "大叔 (2010, 1614 票)",
+          "追擊者 (2008, 1717 票)"
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "tag": "acclaim",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "推薦幾部影史經典的黑幫電影。",
+      "ok": true,
+      "ms": 4119.3295204999995,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 0,
+      "medianVotes": 14804,
+      "meanRating": 8.4468,
+      "streamableRate": 0.4,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 1,
+      "ndcg": 1,
+      "overlap": 1,
+      "titles": [
+        [
+          "教父 (1972, 24254 票)",
+          "教父II (1974, 14804 票)",
+          "四海好傢伙 (1990, 15238 票)",
+          "疤面煞星 (1983, 13850 票)",
+          "四海兄弟 (1984, 6393 票)"
+        ],
+        [
+          "教父 (1972, 24254 票)",
+          "教父II (1974, 14804 票)",
+          "四海好傢伙 (1990, 15238 票)",
+          "疤面煞星 (1983, 13850 票)",
+          "四海兄弟 (1984, 6393 票)"
+        ]
+      ]
+    },
+    {
+      "id": 13,
+      "tag": "acclaim",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "想看近十年評價很高的劇情片，最好是那種影展常客。",
+      "ok": true,
+      "ms": 3132.0186460000004,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 1,
+      "medianVotes": 17645,
+      "meanRating": 8.276599999999998,
+      "streamableRate": 0.4,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.5,
+      "ndcg": 0.6594475553819356,
+      "overlap": 1,
+      "titles": [
+        [
+          "寄生上流 (2019, 22023 票)",
+          "逆轉人生 (2011, 19250 票)",
+          "奧本海默 (2023, 13232 票)",
+          "進擊的鼓手 (2014, 17645 票)",
+          "幸福綠皮書 (2018, 13661 票)"
+        ],
+        [
+          "寄生上流 (2019, 22023 票)",
+          "奧本海默 (2023, 13232 票)",
+          "幸福綠皮書 (2018, 13661 票)",
+          "進擊的鼓手 (2014, 17645 票)",
+          "逆轉人生 (2011, 19250 票)"
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "tag": "mood",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "心情不好，想看一部看完會很療癒、會想哭但溫暖的電影。",
+      "ok": true,
+      "ms": 3967.5128750000003,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 1,
+      "medianVotes": 12587,
+      "meanRating": 8.4495,
+      "streamableRate": 0.5,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.30000000000000004,
+      "ndcg": 0.737387365991638,
+      "overlap": 0.6666666666666666,
+      "titles": [
+        [
+          "你的名字 (2016, 13342 票)",
+          "霍爾的移動城堡 (2004, 11832 票)",
+          "神隱少女 (2001, 19473 票)",
+          "電影版聲之形 (2016, 4858 票)",
+          "星際效應 (2014, 42391 票)"
+        ],
+        [
+          "你的名字 (2016, 13342 票)",
+          "電影版聲之形 (2016, 4858 票)",
+          "神隱少女 (2001, 19473 票)",
+          "霍爾的移動城堡 (2004, 11832 票)",
+          "加百列的地獄 (2020, 2489 票)"
+        ]
+      ]
+    },
+    {
+      "id": 15,
+      "tag": "language",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "想看台灣的青春成長電影。",
+      "ok": true,
+      "ms": 3359.2002084999986,
+      "returned": 4,
+      "emptyOverviewRate": 0,
+      "familiarRate": 0,
+      "recentRate": 0.5,
+      "medianVotes": 289,
+      "meanRating": 7.675,
+      "streamableRate": 0.25,
+      "violations": 0,
+      "poolSize": 4,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.8,
+      "ndcg": 1,
+      "overlap": 1,
+      "titles": [
+        [
+          "牯嶺街少年殺人事件 (1991, 436 票)",
+          "刻在你心底的名字 (2020, 328 票)",
+          "那些年，我們一起追的女孩 (2011, 250 票)",
+          "童年往事 (1985, 116 票)"
+        ],
+        [
+          "牯嶺街少年殺人事件 (1991, 436 票)",
+          "刻在你心底的名字 (2020, 328 票)",
+          "那些年，我們一起追的女孩 (2011, 250 票)",
+          "童年往事 (1985, 116 票)"
+        ]
+      ]
+    },
+    {
+      "id": 16,
+      "tag": "genre",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "想看刺激的太空科幻冒險片，畫面要壯觀。",
+      "ok": true,
+      "ms": 3468.9890829999968,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 0.8,
+      "medianVotes": 23403,
+      "meanRating": 7.7334000000000005,
+      "streamableRate": 1,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 1,
+      "ndcg": 1,
+      "overlap": 1,
+      "titles": [
+        [
+          "星際大戰四部曲：曙光乍現 (1977, 23403 票)",
+          "星際異攻隊2 (2017, 23980 票)",
+          "星際異攻隊 (2014, 30906 票)",
+          "星際大戰七部曲：原力覺醒 (2015, 21309 票)",
+          "絕地救援 (2015, 22359 票)"
+        ],
+        [
+          "星際大戰四部曲：曙光乍現 (1977, 23403 票)",
+          "星際異攻隊2 (2017, 23980 票)",
+          "星際異攻隊 (2014, 30906 票)",
+          "星際大戰七部曲：原力覺醒 (2015, 21309 票)",
+          "絕地救援 (2015, 22359 票)"
+        ]
+      ]
+    },
+    {
+      "id": 17,
+      "tag": "tv",
+      "locale": "zh-TW",
+      "media_type": "tv",
+      "request": "想追一部劇情緊湊的美國犯罪影集。",
+      "ok": true,
+      "ms": 3307.3419374999976,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 1,
+      "medianVotes": 6250,
+      "meanRating": 8.357199999999999,
+      "streamableRate": 0.8,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.9,
+      "ndcg": 0.9562649741625527,
+      "overlap": 0.42857142857142855,
+      "titles": [
+        [
+          "絕命毒師 (2008, 19392 票)",
+          "越獄風雲 (2005, 6348 票)",
+          "絕命律師 (2015, 7217 票)",
+          "夢魘殺魔 (2006, 6152 票)",
+          "雙面人魔 (2013, 3186 票)"
+        ],
+        [
+          "絕命毒師 (2008, 19392 票)",
+          "越獄風雲 (2005, 6348 票)",
+          "夢魘殺魔 (2006, 6152 票)",
+          "駭客軍團 (2015, 5797 票)",
+          "24小時反恐任務 (2001, 1958 票)"
+        ]
+      ]
+    },
+    {
+      "id": 18,
+      "tag": "tv",
+      "locale": "zh-TW",
+      "media_type": "tv",
+      "request": "想看溫馨的日本料理美食劇。",
+      "ok": true,
+      "ms": 5529.756250000002,
+      "returned": 2,
+      "emptyOverviewRate": 0,
+      "familiarRate": 0,
+      "recentRate": 1,
+      "medianVotes": 73.5,
+      "meanRating": 8.1075,
+      "streamableRate": 0,
+      "violations": 0,
+      "poolSize": 9,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.4,
+      "ndcg": 0.7878483464942911,
+      "overlap": 1,
+      "titles": [
+        ["深夜食堂 (2009, 72 票)", "深夜食堂：東京故事 (2016, 75 票)"],
+        ["深夜食堂 (2009, 72 票)", "深夜食堂：東京故事 (2016, 75 票)"]
+      ]
+    },
+    {
+      "id": 19,
+      "tag": "obscure",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "想看冷門但好看的獨立電影，不要好萊塢大片。",
+      "ok": true,
+      "ms": 4302.801791499998,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": null,
+      "recentRate": 1,
+      "medianVotes": 1155,
+      "meanRating": 7.4654,
+      "streamableRate": 0.6,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.8,
+      "ndcg": 0.9075755242149839,
+      "overlap": 1,
+      "titles": [
+        [
+          "我依然在此 (2024, 1277 票)",
+          "都靈之馬 (2011, 453 票)",
+          "壞教慾 (2004, 1128 票)",
+          "原鑽 (2019, 5820 票)",
+          "親愛的陌生人 (2023, 1155 票)"
+        ],
+        [
+          "我依然在此 (2024, 1277 票)",
+          "都靈之馬 (2011, 453 票)",
+          "壞教慾 (2004, 1128 票)",
+          "原鑽 (2019, 5820 票)",
+          "親愛的陌生人 (2023, 1155 票)"
+        ]
+      ]
+    },
+    {
+      "id": 20,
+      "tag": "general",
+      "locale": "en",
+      "media_type": "movie",
+      "request": "Something fun to watch tonight.",
+      "ok": true,
+      "ms": 3084.547812500001,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 1,
+      "medianVotes": 19473,
+      "meanRating": 8.416,
+      "streamableRate": 1,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 1,
+      "ndcg": 1,
+      "overlap": 1,
+      "titles": [
+        [
+          "Project Hail Mary (2026, 9421 票)",
+          "Spider-Man: Into the Spider-Verse (2018, 18505 票)",
+          "The Avengers (2012, 40822 票)",
+          "Spirited Away (2001, 19473 票)",
+          "The Lord of the Rings: The Fellowship of the Ring (2001, 29209 票)"
+        ],
+        [
+          "Spider-Man: Into the Spider-Verse (2018, 18505 票)",
+          "Spirited Away (2001, 19473 票)",
+          "The Lord of the Rings: The Fellowship of the Ring (2001, 29209 票)",
+          "Project Hail Mary (2026, 9421 票)",
+          "The Avengers (2012, 40822 票)"
+        ]
+      ]
+    },
+    {
+      "id": 21,
+      "tag": "situation",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "禮拜五晚上下班回來，想看點輕鬆的電影",
+      "ok": true,
+      "ms": 3263.899292000002,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 0.8,
+      "medianVotes": 13391,
+      "meanRating": 8.3325,
+      "streamableRate": 0.9,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.4,
+      "ndcg": 0.6973128723028345,
+      "overlap": 0.6666666666666666,
+      "titles": [
+        [
+          "霍爾的移動城堡 (2004, 11832 票)",
+          "小鬼當家 (1990, 13440 票)",
+          "你的名字 (2016, 13342 票)",
+          "神隱少女 (2001, 19473 票)",
+          "奇幻變身大冒險 (2026, 2363 票)"
+        ],
+        [
+          "霍爾的移動城堡 (2004, 11832 票)",
+          "小鬼當家 (1990, 13440 票)",
+          "神隱少女 (2001, 19473 票)",
+          "奇幻變身大冒險 (2026, 2363 票)",
+          "蜘蛛人：新宇宙 (2018, 18505 票)"
+        ]
+      ]
+    },
+    {
+      "id": 22,
+      "tag": "situation",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "週末下午一個人在家，想看一部不用動腦的電影。",
+      "ok": true,
+      "ms": 3436.7865205000016,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 0.6,
+      "medianVotes": 11832,
+      "meanRating": 7.9786,
+      "streamableRate": 1,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.9,
+      "ndcg": 0.9434732991210639,
+      "overlap": 1,
+      "titles": [
+        [
+          "小鬼當家 (1990, 13440 票)",
+          "霍爾的移動城堡 (2004, 11832 票)",
+          "奇幻變身大冒險 (2026, 2363 票)",
+          "小鬼當家2：紐約迷途記 (1992, 11270 票)",
+          "蜘蛛人：新宇宙 (2018, 18505 票)"
+        ],
+        [
+          "小鬼當家 (1990, 13440 票)",
+          "奇幻變身大冒險 (2026, 2363 票)",
+          "霍爾的移動城堡 (2004, 11832 票)",
+          "小鬼當家2：紐約迷途記 (1992, 11270 票)",
+          "蜘蛛人：新宇宙 (2018, 18505 票)"
+        ]
+      ]
+    },
+    {
+      "id": 23,
+      "tag": "situation",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "最近壓力很大，想看完心情會變好的電影。",
+      "ok": true,
+      "ms": 2658.9995625000083,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 0.9,
+      "medianVotes": 15972.5,
+      "meanRating": 8.357700000000001,
+      "streamableRate": 0.8,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.8,
+      "ndcg": 0.8997382732836167,
+      "overlap": 0.6666666666666666,
+      "titles": [
+        [
+          "神隱少女 (2001, 19473 票)",
+          "蜘蛛人：新宇宙 (2018, 18505 票)",
+          "魔戒首部曲：魔戒現身 (2001, 29209 票)",
+          "霍爾的移動城堡 (2004, 11832 票)",
+          "你的名字 (2016, 13342 票)"
+        ],
+        [
+          "霍爾的移動城堡 (2004, 11832 票)",
+          "神隱少女 (2001, 19473 票)",
+          "蜘蛛人：新宇宙 (2018, 18505 票)",
+          "小鬼當家 (1990, 13440 票)",
+          "你的名字 (2016, 13342 票)"
+        ]
+      ]
+    },
+    {
+      "id": 24,
+      "tag": "situation",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "晚上想和朋友一起看，刺激一點、不會想睡的電影。",
+      "ok": true,
+      "ms": 3354.571042000003,
+      "returned": 5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 1,
+      "medianVotes": 35767,
+      "meanRating": 8.377,
+      "streamableRate": 0.9,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 1,
+      "ndcg": 1,
+      "overlap": 0.6666666666666666,
+      "titles": [
+        [
+          "黑暗騎士 (2008, 37773 票)",
+          "全面啟動 (2010, 41126 票)",
+          "復仇者聯盟：無限之戰 (2018, 33761 票)",
+          "魔戒二部曲：雙城奇謀 (2002, 25283 票)",
+          "復仇者聯盟 (2012, 40824 票)"
+        ],
+        [
+          "黑暗騎士 (2008, 37773 票)",
+          "全面啟動 (2010, 41126 票)",
+          "魔戒二部曲：雙城奇謀 (2002, 25283 票)",
+          "復仇者聯盟：無限之戰 (2018, 33761 票)",
+          "寄生上流 (2019, 22023 票)"
+        ]
+      ]
+    },
+    {
+      "id": 25,
+      "tag": "situation",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "下雨天窩在沙發上，想看有點浪漫的電影。",
+      "ok": true,
+      "ms": 3348.1584580000053,
+      "returned": 4.5,
+      "emptyOverviewRate": 0,
+      "familiarRate": 1,
+      "recentRate": 1,
+      "medianVotes": 10655.5,
+      "meanRating": 8.242375,
+      "streamableRate": 0.225,
+      "violations": 0,
+      "poolSize": 40,
+      "poolEmptyOverviewRate": 0,
+      "precision": 0.8,
+      "ndcg": 0.9635591907692396,
+      "overlap": 0.125,
+      "titles": [
+        [
+          "手札情緣 (2004, 13191 票)",
+          "你的名字 (2016, 13342 票)",
+          "艾蜜莉的異想世界 (2001, 12966 票)",
+          "傲慢與偏見 (2005, 9160 票)",
+          "怦然心動 (2010, 3522 票)"
+        ],
+        [
+          "你的名字 (2016, 13342 票)",
+          "霍爾的移動城堡 (2004, 11832 票)",
+          "電影版聲之形 (2016, 4858 票)",
+          "加百列的地獄 (2020, 2489 票)"
+        ]
+      ]
+    }
+  ]
+}

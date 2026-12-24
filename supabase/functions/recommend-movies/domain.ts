@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 export const MAX_MOVIE_REQUEST_LENGTH = 500
-export const MAX_CANDIDATES = 20
+export const MAX_CANDIDATES = 40
 export const MAX_RECOMMENDATIONS = 5
 export const RELAXATION_THRESHOLD = 10
 
@@ -53,16 +53,54 @@ export type MediaType = 'movie' | 'tv'
 export type ConditionSource = 'explicit' | 'inferred'
 export type PersonRole = 'cast' | 'director' | 'writer' | 'producer' | 'any'
 
+export const MOODS = [
+  'relaxed',
+  'heartwarming',
+  'thrilling',
+  'romantic',
+  'mind_bending',
+] as const
+export type Mood = (typeof MOODS)[number]
+
+/** Streaming services TMDB covers in Taiwan, offered as picker buttons. */
+export const STREAMING_PROVIDER_IDS = [8, 337, 119, 159, 350]
+
+// An omitted answer means "no preference".
+const answersSchema = z
+  .object({
+    mood: z.enum(MOODS).optional(),
+    runtime: z.enum(['under_100', 'under_120']).optional(),
+    era: z.enum(['recent', 'modern', 'classic']).optional(),
+    popularity: z.enum(['popular', 'hidden']).optional(),
+    providers: z
+      .array(
+        z
+          .number()
+          .refine(
+            (id) => STREAMING_PROVIDER_IDS.includes(id),
+            'provider is not supported',
+          ),
+      )
+      .max(STREAMING_PROVIDER_IDS.length)
+      .optional(),
+  })
+  .strict()
+
 const labelSchema = z.string().trim().min(1).max(40)
 const sourceSchema = z.enum(['explicit', 'inferred'])
 
 export const recommendationRequestSchema = z
   .object({
-    request: z.string().trim().min(2).max(MAX_MOVIE_REQUEST_LENGTH),
+    request: z.string().trim().max(MAX_MOVIE_REQUEST_LENGTH),
     locale: z.enum(['zh-TW', 'en']),
     media_type: z.enum(['movie', 'tv']),
+    answers: answersSchema.optional(),
   })
   .strict()
+  .refine(
+    ({ request, answers }) => request.length >= 2 || answers?.mood,
+    'a request or a mood is required',
+  )
 
 export function genresFor(
   mediaType: MediaType,
@@ -216,6 +254,10 @@ function providerPlanSchema(mediaType: MediaType) {
       soft_preferences: providerSoftPreferencesSchema(genres),
       people: peopleSchema.default([]),
       people_match: z.enum(['any', 'all']).default('any'),
+      mood: z
+        .enum(MOODS)
+        .nullish()
+        .transform((value) => value ?? undefined),
       display_labels: z
         .object({
           hard: z.array(labelSchema).max(6),
@@ -289,6 +331,7 @@ export interface ContextPlan {
   soft_preferences: SoftPreferences
   people: PersonCondition[]
   people_match: 'any' | 'all'
+  mood?: Mood
   display_labels: {
     hard: string[]
     soft: string[]

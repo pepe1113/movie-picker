@@ -4,6 +4,7 @@ import {
   type ContextPlan,
   type RecommendationRequest,
 } from './domain.ts'
+import { applyAnswers, emptyPlan } from './answers.ts'
 import {
   discoverCandidates,
   RecommendationConditionError,
@@ -17,6 +18,7 @@ import {
 import { applyDeterministicMediaRules, isGeneralExploration } from './rules.ts'
 import type { CandidateMedia } from './tmdb.ts'
 import { rerankCandidates } from './rerank.ts'
+import { verifyCandidates } from './verify.ts'
 
 export { RecommendationConditionError } from './discovery.ts'
 export type { RecommendationConditionCode } from './discovery.ts'
@@ -53,17 +55,22 @@ export async function coordinateRecommendations(
   let plan: ContextPlan
   let usage: OpenAIUsage | undefined
   try {
-    const planned = await requestRecommendationPlan(
-      request,
-      config,
-      signal,
-      fetcher,
-    )
-    usage = planned.usage
-    plan = applyDeterministicMediaRules(
-      request,
-      parseContextPlan(planned.plan, request.media_type),
-    )
+    if (request.request) {
+      const planned = await requestRecommendationPlan(
+        request,
+        config,
+        signal,
+        fetcher,
+      )
+      usage = planned.usage
+      plan = applyDeterministicMediaRules(
+        request,
+        parseContextPlan(planned.plan, request.media_type),
+      )
+    } else {
+      plan = emptyPlan()
+    }
+    plan = applyAnswers(request, plan)
   } catch (error) {
     throw new RecommendationStageError('plan', { cause: error })
   }
@@ -97,8 +104,13 @@ export async function coordinateRecommendations(
     throw new RecommendationStageError('discover', { cause: error })
   }
 
-  const reranked = await rerankCandidates(
+  // Checked before rerank so a rejected title never takes one of the slots.
+  const candidates = verifyCandidates(
     discovered.candidates,
+    plan.hard_constraints,
+  )
+  const reranked = await rerankCandidates(
+    candidates,
     plan,
     discovered.resolvedKeywords,
     config.openrouterApiKey,
@@ -109,7 +121,7 @@ export async function coordinateRecommendations(
 
   return {
     plan,
-    candidates: discovered.candidates,
+    candidates,
     resolvedPeople: discovered.resolvedPeople,
     resolvedKeywords: discovered.resolvedKeywords,
     recommendations: recommendationSnapshots(reranked.candidates),

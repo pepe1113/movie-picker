@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "description": "AI 選片固定題庫。前 10 題沿用 2026-10-03 rerank 評測；11–20 題針對知名度、口碑、冷門需求與影集。修改題目時請把 version 加一，不同版本的結果不能直接比較。",
+  "version": 2,
+  "description": "AI 選片固定題庫。前 10 題沿用 2026-10-03 rerank 評測；11–20 題針對知名度、口碑、冷門需求與影集；21–25 題只描述情境或心情，不提類型。修改題目時請把 version 加一，不同版本的結果不能直接比較。",
   "cases": [
     {
       "id": 1,
@@ -141,6 +141,41 @@
       "locale": "en",
       "media_type": "movie",
       "request": "Something fun to watch tonight."
+    },
+    {
+      "id": 21,
+      "tag": "situation",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "禮拜五晚上下班回來，想看點輕鬆的電影"
+    },
+    {
+      "id": 22,
+      "tag": "situation",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "週末下午一個人在家，想看一部不用動腦的電影。"
+    },
+    {
+      "id": 23,
+      "tag": "situation",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "最近壓力很大，想看完心情會變好的電影。"
+    },
+    {
+      "id": 24,
+      "tag": "situation",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "晚上想和朋友一起看，刺激一點、不會想睡的電影。"
+    },
+    {
+      "id": 25,
+      "tag": "situation",
+      "locale": "zh-TW",
+      "media_type": "movie",
+      "request": "下雨天窩在沙發上，想看有點浪漫的電影。"
     }
   ]
 }
